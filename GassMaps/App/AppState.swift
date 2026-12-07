@@ -484,9 +484,9 @@ final class AppState: ObservableObject {
     /// La mappa è stata spostata lontano dai risultati → mostra "Cerca in questa zona"
     /// `source`: la mappa che si è mossa (telefono o CarPlay)
     func mapMoved(from source: MapController? = nil) {
-        let moved = source ?? map
-        if measuring && (moved === targetMap(fromCar: measuringOnCar)) { updateMeasure() }
-        guard panel == .results, let c = moved.centerCoordinate, let rc = resultsCenter else { return }
+        let movedMap = source ?? map
+        if measuring && (movedMap === targetMap(fromCar: measuringOnCar)) { updateMeasure() }
+        guard panel == .results, let c = movedMap.centerCoordinate, let rc = resultsCenter else { return }
         let moved = CLLocation(latitude: c.latitude, longitude: c.longitude).distance(from: rc) > 900
         if moved != showSearchArea { showSearchArea = moved }
     }

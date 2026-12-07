@@ -50,6 +50,8 @@ struct RootView: View {
                     .zIndex(10)
             }
         }
+        // tastiera nascondibile con uno swipe verso il basso in tutta l'app
+        .background(KeyboardSwipeDismiss().frame(width: 0, height: 0))
         .animation(.easeInOut(duration: 0.35), value: state.phase)
         .animation(.spring(response: 0.42, dampingFraction: 0.9), value: state.showSearch)
         .animation(.spring(response: 0.42, dampingFraction: 0.9), value: state.showSettings)

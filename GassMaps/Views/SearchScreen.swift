@@ -123,6 +123,9 @@ struct SearchScreen: View {
                 .padding(.bottom, 40)
             }
             .scrollDismissesKeyboard(.interactively)
+            // tocco fuori dal campo di testo o swipe verso il basso → la tastiera si chiude
+            // (anche quando i risultati sono pochi e l'elenco non scorre); i tocchi sulle righe le aprono comunque
+            .dismissesKeyboard($focused)
         }
         .background(Color.black.ignoresSafeArea())
         .onDisappear { voice.stop(deliver: false) }

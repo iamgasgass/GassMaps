@@ -87,6 +87,11 @@ extension CarPlayManager {
             // righe come quelle della ricerca dell'app (goccia blu)
             let it = CPListItem(text: c.title, detailText: c.subtitle, image: CarIcons.list("app:result"))
             it.userInfo = c
+            // tocco sulla riga: apre il luogo (come toccare il suggerimento nella ricerca dell'app)
+            it.handler = { [weak self] _, done in
+                guard let self = self else { done(); return }
+                self.openCompletion(c, done: done)
+            }
             return it
         }
         handler(items)
@@ -503,9 +508,18 @@ extension CarPlayManager: CPSearchTemplateDelegate {
     func searchTemplate(_ searchTemplate: CPSearchTemplate, selectedResult item: CPListItem,
                         completionHandler: @escaping () -> Void) {
         guard let completion = item.userInfo as? MKLocalSearchCompletion else { completionHandler(); return }
+        openCompletion(completion, done: completionHandler)
+    }
+
+    /// Apre un suggerimento: ricerche generiche → elenco dei risultati (da scorrere e toccare),
+    /// indirizzi e luoghi → scheda del luogo, oppure partenza/tappa (come nella ricerca dell'app)
+    func openCompletion(_ completion: MKLocalSearchCompletion, done: @escaping () -> Void) {
+        if openingCompletion === completion { done(); return }     // già in apertura
+        openingCompletion = completion
         search.resolveAll(completion) { [weak self] items, isQuery in
-            completionHandler()
+            done()
             guard let self = self else { return }
+            self.openingCompletion = nil
             if isQuery && items.count > 1 && self.state.searchPurpose == .destination {
                 self.pendingCarResults = true       // elenco dei risultati da scorrere e toccare
                 self.state.showResults(items, title: completion.title)

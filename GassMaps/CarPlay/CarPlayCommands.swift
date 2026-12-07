@@ -688,6 +688,8 @@ final class CarTextInput: NSObject, CPSearchTemplateDelegate {
     private let hint: String
     private let onSave: (String) -> Void
     private var text = ""
+    /// la nota viene salvata una volta sola (tocco sulla riga o delegato della ricerca)
+    private var finished = false
 
     init(current: String?, hint: String, onSave: @escaping (String) -> Void) {
         self.current = current
@@ -697,12 +699,20 @@ final class CarTextInput: NSObject, CPSearchTemplateDelegate {
     }
 
     private func rows() -> [CPListItem] {
-        let save = CPListItem(text: "Salva", detailText: text.isEmpty ? hint : text)
+        let save = CPListItem(text: "Salva", detailText: text.isEmpty ? hint : text, image: CarIcons.list("note.text"))
         save.userInfo = "save"
+        save.handler = { [weak self] _, done in
+            done()
+            self?.finish(delete: false)
+        }
         var out = [save]
         if current != nil {
-            let delete = CPListItem(text: "Elimina nota", detailText: current)
+            let delete = CPListItem(text: "Elimina nota", detailText: current, image: CarIcons.list("trash"))
             delete.userInfo = "delete"
+            delete.handler = { [weak self] _, done in
+                done()
+                self?.finish(delete: true)
+            }
             out.append(delete)
         }
         return out
@@ -717,10 +727,16 @@ final class CarTextInput: NSObject, CPSearchTemplateDelegate {
     func searchTemplate(_ searchTemplate: CPSearchTemplate, selectedResult item: CPListItem,
                         completionHandler: @escaping () -> Void) {
         completionHandler()
-        onSave((item.userInfo as? String) == "delete" ? "" : text)
+        finish(delete: (item.userInfo as? String) == "delete")
     }
 
     func searchTemplateSearchButtonPressed(_ searchTemplate: CPSearchTemplate) {
-        onSave(text)
+        finish(delete: false)
+    }
+
+    private func finish(delete: Bool) {
+        guard !finished else { return }
+        finished = true
+        onSave(delete ? "" : text)
     }
 }

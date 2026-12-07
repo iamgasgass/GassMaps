@@ -54,6 +54,8 @@ final class CarPlayManager: NSObject {
     /// ricerca avviata dall'auto: quando arrivano i risultati si apre il loro elenco di CarPlay
     /// (il pannello Risultati dell'app in auto non si può scorrere né toccare)
     var pendingCarResults = false
+    /// suggerimento in apertura (evita di aprirlo due volte: tocco sulla riga + delegato della ricerca)
+    var openingCompletion: MKLocalSearchCompletion?
     var alongRouteSink: AnyCancellable?
 
     private override init() {
@@ -325,21 +327,24 @@ final class CarPlayManager: NSObject {
                 trailing = [bar("Indicazioni") { $0.state.requestDirections() },
                             bar("Avvia") { $0.state.startDirectly() }]
             case .results:
-                leading = [bar(icon: "xmark") { $0.state.closeResults() }, moreButton]
+                // a sinistra chiudi e cerca, a destra impostazioni e •••
+                leading = [bar(icon: "xmark") { $0.state.closeResults() },
+                           bar(icon: "magnifyingglass") { $0.openSearch(purpose: .destination) }]
                 // "Cerca in questa zona" compare come sul telefono quando sposti la mappa
-                trailing = [bar(icon: "magnifyingglass") { $0.openSearch(purpose: .destination) },
-                            state.showSearchArea
+                trailing = [state.showSearchArea
                                 ? bar("Cerca in questa zona") { $0.searchFromCar { $0.state.searchThisArea(fromCar: true) } }
-                                : bar(icon: "gearshape.fill") { $0.showSettings() }]
+                                : bar(icon: "gearshape.fill") { $0.showSettings() },
+                            moreButton]
             case .saved, .myLocation:
-                leading = [bar(icon: "xmark") { $0.state.dismissPanel() }, moreButton]
-                trailing = [bar(icon: "magnifyingglass") { $0.openSearch(purpose: .destination) },
-                            bar(icon: "gearshape.fill") { $0.showSettings() }]
+                leading = [bar(icon: "xmark") { $0.state.dismissPanel() },
+                           bar(icon: "magnifyingglass") { $0.openSearch(purpose: .destination) }]
+                trailing = [bar(icon: "gearshape.fill") { $0.showSettings() }, moreButton]
             case .none:
-                // barra in alto dell'app: globo (selezione mappa), ricerca, impostazioni (+ ••• per il resto)
-                leading = [bar(icon: "globe.europe.africa.fill") { $0.showThemes() }, moreButton]
-                trailing = [bar(icon: "magnifyingglass") { $0.openSearch(purpose: .destination) },
-                            bar(icon: "gearshape.fill") { $0.showSettings() }]
+                // a sinistra globo (selezione mappa) e cerca; a destra impostazioni e ••• (tutti gli altri pulsanti).
+                // CarPlay mostra al massimo 2 pulsanti per lato.
+                leading = [bar(icon: "globe.europe.africa.fill") { $0.showThemes() },
+                           bar(icon: "magnifyingglass") { $0.openSearch(purpose: .destination) }]
+                trailing = [bar(icon: "gearshape.fill") { $0.showSettings() }, moreButton]
                 // i tre pulsanti in basso dell'app: posizioni salvate, segnaposto blu, posizione
                 let following = state.tracking != .none && !locationDenied
                 mapButtons = [

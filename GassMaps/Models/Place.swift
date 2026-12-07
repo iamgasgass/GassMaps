@@ -97,6 +97,11 @@ struct RouteStep: Identifiable, Equatable {
     var startDistance: CLLocationDistance
     /// angolo di svolta misurato sul tracciato (+ destra, − sinistra, gradi); nil se non misurabile
     var turnAngle: Double? = nil
+    /// passo di partenza ("Procedi in direzione nord su Via Roma verso Via Verdi"):
+    /// direzione iniziale in gradi e strada verso cui si va, per completare il testo col nome della via
+    var isDeparture = false
+    var departureBearing: Double? = nil
+    var toward: String? = nil
 
     static func == (lhs: RouteStep, rhs: RouteStep) -> Bool { lhs.id == rhs.id }
 }
@@ -177,12 +182,15 @@ enum DistanceUnit: String, CaseIterable, Identifiable {
     /// Distanza da pronunciare: "350 metri" / "1,2 chilometri"
     func spoken(_ meters: CLLocationDistance) -> String {
         if self == .metric {
-            if meters < 1000 {
-                let r = meters < 100 ? (meters / 10).rounded() * 10 : (meters / 50).rounded() * 50
+            // come la voce di Google Maps: cifre tonde ("Tra 300 metri", "Tra 1,5 chilometri", "Tra 12 chilometri")
+            if meters < 950 {
+                let r = meters < 100 ? (meters / 10).rounded() * 10
+                    : meters < 300 ? (meters / 50).rounded() * 50 : (meters / 100).rounded() * 100
                 return "\(Int(max(r, 10))) metri"
             }
-            let km = String(format: "%.1f", meters / 1000).replacingOccurrences(of: ".0", with: "")
-                .replacingOccurrences(of: ".", with: ",")
+            let km = meters >= 9_950 ? String(Int((meters / 1000).rounded()))
+                : String(format: "%.1f", meters / 1000).replacingOccurrences(of: ".0", with: "")
+                    .replacingOccurrences(of: ".", with: ",")
             return km == "1" ? "1 chilometro" : "\(km) chilometri"
         }
         let feet = meters * 3.28084

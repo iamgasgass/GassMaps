@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     name: Build GassMaps.ipa (unsigned)
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
 
     steps:
@@ -23,7 +23,10 @@ jobs:
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: '26'   # Liquid Glass richiede l'SDK di iOS 26
+
+      - name: Show Xcode version
+        run: xcodebuild -version
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -53,8 +56,24 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_ENTITLEMENTS="" \
-            build | tee build/xcodebuild.log | grep -E "error:|warning: unable|BUILD (SUCCEEDED|FAILED)" || true
-          test -d build/DerivedData/Build/Products/Release-iphoneos/GassMaps.app
+            build 2>&1 | tee build/xcodebuild.log | grep -E "error:|warning: unable|BUILD (SUCCEEDED|FAILED)" || true
+          # Se la compilazione fallisce il workflow si ferma (prima produceva lo stesso un'IPA
+          # più leggera senza eseguibile, che si installava ma dava "Failed to map … Bad file descriptor")
+          if ! grep -q "BUILD SUCCEEDED" build/xcodebuild.log; then
+            echo "## ❌ Compilazione fallita" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -E "error:" build/xcodebuild.log | sort -u | head -40 >> "$GITHUB_STEP_SUMMARY" || true
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -E "error:" build/xcodebuild.log | sort -u | head -40 | while read -r line; do echo "::error::$line"; done
+            exit 1
+          fi
+          APP=build/DerivedData/Build/Products/Release-iphoneos/GassMaps.app
+          test -d "$APP"
+          # l'eseguibile deve esistere ed essere un binario iOS arm64 valido
+          test -s "$APP/GassMaps"
+          file "$APP/GassMaps"
+          lipo -info "$APP/GassMaps" | grep -q arm64
+          echo "✅ Eseguibile: $(du -h "$APP/GassMaps" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Package unsigned IPA
         run: |

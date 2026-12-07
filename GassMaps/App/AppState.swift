@@ -73,6 +73,8 @@ final class AppState: ObservableObject {
     private var cumulative: [Double] = []
     private var lastProjectionIndex = 0
     private var announced: Set<String> = []
+    /// all'avvio il banner mostra "Procedi verso … su …" finché non hai percorso i primi metri (come Google Maps)
+    private var departing = false
     private var offRouteCount = 0
     private var lastReroute = Date.distantPast
     /// da quando si è fuori percorso / contromano (per decidere il ricalcolo come Google Maps)
@@ -568,8 +570,23 @@ final class AppState: ObservableObject {
 
     // MARK: - Navigazione svolta per svolta
 
-    func startNavigation() {
-        guard let r = route, !r.etaOnly else { return }
+    func startNavigation(announce: Bool = true) {
+        guard var r = route, !r.etaOnly else { return }
+        // Come Google Maps le indicazioni partono dalla posizione reale:
+        // - se il percorso era stato calcolato da un punto diverso (ti sei spostato, o la posizione si è
+        //   aggiornata) si ricalcola subito da dove sei;
+        // - se sei a pochi metri dall'inizio del tracciato (es. dentro un parcheggio), il tracciato viene
+        //   allungato fino a te, così distanze e avvisi si contano dal punto esatto in cui ti trovi.
+        var rerouteFrom: CLLocation? = nil
+        if origin == nil, let loc = location.location, let start = r.coordinates.first,
+           loc.horizontalAccuracy >= 0, loc.horizontalAccuracy < 100 {
+            if RouteMath.meters(loc.coordinate, start) > max(25, loc.horizontalAccuracy) {
+                rerouteFrom = loc
+            } else {
+                r = anchored(r, at: loc.coordinate)
+                if routes.indices.contains(selectedRoute) { routes[selectedRoute] = r }
+            }
+        }
         // mostra solo il percorso scelto
         map.showRoute(r.coordinates, alternatives: [], overview: false)
         cumulative = RouteMath.cumulative(r.coordinates)
@@ -577,8 +594,9 @@ final class AppState: ObservableObject {
         announced = []
         offRouteCount = 0
         arrived = false
-        progress = RouteProgress(traveled: 0, remaining: r.distance, offset: 0,
-                                 nextStep: r.steps.count > 1 ? 1 : 0,
+        departing = announce
+        progress = RouteProgress(traveled: 0, remaining: cumulative.last ?? r.distance, offset: 0,
+                                 nextStep: announce ? 0 : (r.steps.count > 1 ? 1 : 0),
                                  toManeuver: r.steps.count > 1 ? r.steps[1].startDistance : r.distance,
                                  remainingTime: r.travelTime)
         panel = .navigating
@@ -591,24 +609,96 @@ final class AppState: ObservableObject {
             guard let self = self, self.panel == .navigating, self.navAlternatives.isEmpty else { return }
             self.map.startNavigation()
         }
-        // Come Google Maps le indicazioni partono dalla posizione reale: se il percorso era stato calcolato
-        // da un punto diverso (ti sei spostato, o la posizione si è aggiornata) si ricalcola subito da dove sei
-        if origin == nil, let loc = location.location, let start = r.coordinates.first,
-           loc.horizontalAccuracy >= 0, loc.horizontalAccuracy < 100,
-           RouteMath.meters(loc.coordinate, start) > max(25, loc.horizontalAccuracy) {
+        if let loc = rerouteFrom {
             reroute(from: loc, silent: false)
             return
         }
-        if let first = r.steps.first?.instruction {
-            VoiceGuide.shared.speak(first)
-        }
+        announceStart(r, departure: announce)
         if let loc = location.location { updateNavigation(loc) }
+    }
+
+    /// Il tracciato parte esattamente dalla posizione indicata: si aggiunge il tratto fino alla strada
+    /// e si spostano di conseguenza le manovre (la partenza resta all'inizio e il suo tratto si allunga).
+    private func anchored(_ r: RouteInfo, at here: CLLocationCoordinate2D) -> RouteInfo {
+        guard let first = r.coordinates.first else { return r }
+        let gap = RouteMath.meters(here, first)
+        guard gap > 3 else { return r }
+        var fixed = r
+        fixed.coordinates.insert(here, at: 0)
+        fixed.steps = r.steps.enumerated().map { i, st in
+            var c = st
+            if i > 0 { c.startDistance += gap } else { c.distance += gap }
+            if i == 0 { c.coordinate = here }
+            return c
+        }
+        return fixed
+    }
+
+    private func thresholds(_ r: RouteInfo, speed v: Double) -> [Double] {
+        // avvisi in base alla velocità (come Google Maps): l'ultimo ~5 secondi prima dell'incrocio
+        r.mode == .walk ? [120, 25] : [v > 22 ? 1800 : 900, max(350, v * 18), max(50, v * 5)]
+    }
+
+    /// distanza entro cui due manovre si annunciano insieme ("…, poi svolta a sinistra")
+    private func thenGap(_ r: RouteInfo) -> Double { r.mode == .walk ? 50 : 150 }
+
+    private static func isArrivalText(_ s: String) -> Bool {
+        let l = s.lowercased()
+        return ["arriv", "destinazione", "destination"].contains { l.contains($0) }
+    }
+
+    /// Prima indicazione vocale, all'avvio o dopo un ricalcolo, come Google Maps:
+    /// "Procedi verso nord su Via Roma in direzione di Via Verdi, poi gira a destra su Via Verdi".
+    /// Gli avvisi già "detti" vengono segnati, così non si accavallano subito dopo.
+    private func announceStart(_ r: RouteInfo, departure: Bool) {
+        guard !r.steps.isEmpty else { return }
+        var text = departure ? r.steps[0].instruction : ""
+        if r.steps.count > 1 {
+            let step = r.steps[1]
+            let to = max(0, step.startDistance)
+            let th = thresholds(r, speed: max(0, location.location?.speed ?? 0))
+            let instr = lowerFirst(step.instruction)
+            if to <= th[th.count - 1] {
+                // la manovra è proprio qui: si dice soltanto quella (o "…, poi …")
+                text = departure ? "\(text), poi \(instr)" : step.instruction
+                for i in th.indices { announced.insert("1-\(i)") }
+            } else if to <= thenGap(r) {
+                text = departure ? "\(text), poi \(instr)" : "Tra \(units.spoken(to)), \(instr)"
+                for i in 0..<(th.count - 1) { announced.insert("1-\(i)") }
+            } else {
+                if !departure {
+                    text = to <= th[0] ? "Tra \(units.spoken(to)), \(instr)" : "Prosegui per \(units.spoken(to))"
+                }
+                for i in 0..<(th.count - 1) where to <= th[i] { announced.insert("1-\(i)") }
+            }
+        }
+        VoiceGuide.shared.speak(text, interrupt: false)
+    }
+
+    /// Frase d'arrivo come Google Maps: "La destinazione è sulla destra".
+    private func arrivalText(_ r: RouteInfo) -> String {
+        if let last = r.steps.last, AppState.isArrivalText(last.instruction) {
+            let l = last.instruction.lowercased()
+            if l.contains("destra") || l.contains("sinistra") { return last.instruction }
+        }
+        if let p = pinnedPlace, let end = r.coordinates.last, cumulative.count == r.coordinates.count,
+           let total = cumulative.last, total > 10, RouteMath.meters(end, p.coordinate) > 6 {
+            let before = RouteMath.point(at: max(0, total - 30), on: r.coordinates, cumulative: cumulative).coordinate
+            var a = MapController.bearing(from: end, to: p.coordinate) - MapController.bearing(from: before, to: end)
+            while a > 180 { a -= 360 }
+            while a < -180 { a += 360 }
+            if abs(a) > 30 && abs(a) < 150 {
+                return "La destinazione è sulla \(a > 0 ? "destra" : "sinistra")"
+            }
+        }
+        return "Sei arrivato a destinazione"
     }
 
     func endNavigation() {
         clearNavAlternatives()
         location.setNavigating(false)
         UIApplication.shared.isIdleTimerDisabled = false
+        departing = false
         VoiceGuide.shared.stop()
         showSteps = false
         clearRoute()
@@ -681,9 +771,12 @@ final class AppState: ObservableObject {
         }
         let toManeuver = next < r.steps.count ? r.steps[next].startDistance - traveled : remaining
         let ratio = total > 0 ? remaining / total : 0
+        // banner di partenza finché non hai percorso i primi metri, poi la prima manovra
+        if departing && (traveled > (r.mode == .walk ? 12 : 25) || next > 1) { departing = false }
 
         progress = RouteProgress(traveled: traveled, remaining: remaining, offset: proj.offset,
-                                 nextStep: min(next, max(r.steps.count - 1, 0)), toManeuver: max(0, toManeuver),
+                                 nextStep: departing ? 0 : min(next, max(r.steps.count - 1, 0)),
+                                 toManeuver: max(0, toManeuver),
                                  remainingTime: r.travelTime * ratio)
 
         // tappa raggiunta
@@ -695,7 +788,7 @@ final class AppState: ObservableObject {
         // arrivo
         if remaining < 25 && !arrived {
             arrived = true
-            VoiceGuide.shared.speak("Sei arrivato a destinazione")
+            VoiceGuide.shared.speak(arrivalText(r), interrupt: false)
             if let p = pinnedPlace { explored.insert(p.exploreKey) }
             DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
                 guard let self = self, self.panel == .navigating else { return }
@@ -704,24 +797,37 @@ final class AppState: ObservableObject {
             return
         }
 
-        // guida vocale: avvisi prima della manovra
+        // guida vocale come Google Maps: "Tra 300 metri, svolta a destra in Via Roma" → "Svolta a destra in Via Roma"
         if next < r.steps.count {
-            let instruction = r.steps[next].instruction
-            // avvisi in base alla velocità (come Google Maps): l'ultimo ~5 secondi prima dell'incrocio
-            let v = max(0, loc.speed)
-            let thresholds: [Double] = r.mode == .walk
-                ? [120, 25]
-                : [v > 22 ? 1800 : 900, max(350, v * 18), max(50, v * 5)]
-            for idx in thresholds.indices.reversed() where toManeuver <= thresholds[idx] {
+            let step = r.steps[next]
+            let instruction = step.instruction
+            let th = thresholds(r, speed: max(0, loc.speed))
+            let isArrival = next == r.steps.count - 1 && AppState.isArrivalText(instruction)
+
+            // appena fatta una manovra, se la prossima è lontana: "Prosegui su Via Roma per 3 chilometri"
+            if next >= 2, !announced.contains("\(next)-c"),
+               traveled - r.steps[next - 1].startDistance < 150, toManeuver > th[0] + 300 {
+                announced.insert("\(next)-c")
+                let road = Departure.street(in: r.steps[next - 1].instruction)
+                VoiceGuide.shared.speak(road.map { "Prosegui su \($0) per \(units.spoken(toManeuver))" }
+                                        ?? "Prosegui per \(units.spoken(toManeuver))", interrupt: false)
+            }
+
+            for idx in th.indices.reversed() where toManeuver <= th[idx] {
                 let key = "\(next)-\(idx)"
                 if !announced.contains(key) {
                     // registra anche le soglie più lontane per non ripeterle
                     for i2 in 0...idx { announced.insert("\(next)-\(i2)") }
-                    if idx == thresholds.count - 1 {
-                        VoiceGuide.shared.speak(instruction)
-                    } else {
-                        VoiceGuide.shared.speak("Tra \(units.spoken(toManeuver)), \(lowerFirst(instruction))")
+                    let atManeuver = idx == th.count - 1
+                    // l'ultimo avviso dell'arrivo lo dà il controllo "arrivo" qui sopra
+                    if atManeuver && isArrival { break }
+                    var text = atManeuver ? instruction : "Tra \(units.spoken(toManeuver)), \(lowerFirst(instruction))"
+                    // manovra subito dopo questa → "…, poi svolta a sinistra" (e non si ripete il suo preavviso)
+                    if next + 1 < r.steps.count, r.steps[next + 1].startDistance - step.startDistance < thenGap(r) {
+                        text += ", poi \(lowerFirst(r.steps[next + 1].instruction))"
+                        for i2 in 0..<(th.count - 1) { announced.insert("\(next + 1)-\(i2)") }
                     }
+                    VoiceGuide.shared.speak(text)
                 }
                 break
             }
@@ -814,7 +920,7 @@ final class AppState: ObservableObject {
                                             longitude: origin.longitude + ahead * sin(br) / (111_320 * cos(origin.latitude * .pi / 180)))
         }
         let course = loc.course >= 0 && speed > 2 ? loc.course : nil
-        let wasStart = progress.traveled < 1 && announced.isEmpty
+        let wasStart = departing && progress.traveled < 25
 
         let done: ([RouteInfo]) -> Void = { [weak self] infos in
             guard let self = self, self.panel == .navigating else { return }
@@ -825,37 +931,18 @@ final class AppState: ObservableObject {
                 return
             }
             let chosen = AppState.bestReroute(infos, course: course)
-            // il tracciato parte dalla posizione attuale
-            var coords = chosen.coordinates
-            var shift: Double = 0
-            if let here = self.location.location?.coordinate, let first = coords.first,
-               RouteMath.meters(here, first) > 3 {
-                shift = RouteMath.meters(here, first)
-                coords.insert(here, at: 0)
-            }
-            var fixed = chosen
-            fixed.coordinates = coords
-            // le manovre restano nel punto giusto del tracciato allungato
-            fixed.steps = chosen.steps.enumerated().map { i, st in
-                var c = st
-                if i > 0 { c.startDistance += shift }
-                return c
-            }
+            // il tracciato parte dalla posizione attuale (le manovre restano nel punto giusto)
+            let fixed = self.location.location.map { self.anchored(chosen, at: $0.coordinate) } ?? chosen
             self.routes = [fixed]
             self.selectedRoute = 0
-            self.cumulative = RouteMath.cumulative(coords)
+            self.cumulative = RouteMath.cumulative(fixed.coordinates)
             self.lastProjectionIndex = 0
             self.announced = []
-            self.map.showRoute(coords, alternatives: [], overview: false)
-            if let l = self.location.location { self.updateNavigation(l) }
+            self.departing = wasStart
+            self.map.showRoute(fixed.coordinates, alternatives: [], overview: false)
             // come Google Maps: subito l'indicazione dal punto in cui sei
-            if !silent {
-                if wasStart, let first = fixed.steps.first?.instruction {
-                    VoiceGuide.shared.speak(first)
-                } else if let next = fixed.steps.dropFirst().first {
-                    VoiceGuide.shared.speak(next.instruction)
-                }
-            }
+            if !silent { self.announceStart(fixed, departure: wasStart) }
+            if let l = self.location.location { self.updateNavigation(l) }
         }
         if let s = stop {
             DirectionsService.routesVia(from: origin, stop: s, to: dest.coordinate, destinationItem: destinationItem,
@@ -993,8 +1080,8 @@ final class AppState: ObservableObject {
         clearNavAlternatives()
         routes = [chosen]
         selectedRoute = 0
-        startNavigation()
         VoiceGuide.shared.speak("Percorso aggiornato")
+        startNavigation(announce: false)
     }
 
     func clearNavAlternatives() {

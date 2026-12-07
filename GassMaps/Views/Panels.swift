@@ -619,7 +619,7 @@ struct StepsSheet: View {
                                                      ? Color(state.theme.accent) : .primary)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(step.instruction).font(.system(size: 16, weight: .semibold))
-                                    if navigating {
+                                    if navigating && !step.isDeparture {
                                         // distanza da dove sei adesso fino a questa manovra
                                         Text("tra \(state.units.short(max(0, step.startDistance - state.progress.traveled)))")
                                             .font(.system(size: 13)).foregroundStyle(.secondary)

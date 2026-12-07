@@ -220,26 +220,43 @@ enum DirectionsService {
                 poly.getCoordinates(&coords, range: NSRange(location: 0, length: poly.pointCount))
                 var steps: [RouteStep] = []
                 var along: CLLocationDistance = 0
-                for step in route.steps {
+                var startStreet: String? = nil
+                for (k, step) in route.steps.enumerated() {
                     let sp = step.polyline
                     var sc = [CLLocationCoordinate2D](repeating: kCLLocationCoordinate2DInvalid, count: sp.pointCount)
                     sp.getCoordinates(&sc, range: NSRange(location: 0, length: sp.pointCount))
                     let text = step.instructions.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if !text.isEmpty, let first = sc.first {
+                    if k == 0 {
+                        // il primo passo di MapKit è la partenza (spesso senza testo): prima veniva scartato e
+                        // la prima svolta vera finiva a distanza 0, quindi veniva saltata durante la guida.
+                        // Ora la partenza è un passo a sé, scritto come Google Maps.
+                        startStreet = Departure.street(in: text)
+                    } else if !text.isEmpty, let first = sc.first {
                         steps.append(RouteStep(instruction: text, distance: step.distance,
                                                coordinate: first, startDistance: along))
                     }
                     along += step.distance
                 }
+                if !coords.isEmpty {
+                    steps.insert(Departure.step(coords: coords, street: startStreet,
+                                                firstManeuver: steps.first?.instruction), at: 0)
+                }
                 // posizione esatta delle manovre sul tracciato e verifica destra/sinistra
                 steps = ManeuverRefiner.refine(steps, on: coords)
+                // lunghezza di ogni tratto misurata sul tracciato (come l'elenco "Passaggi" di Google Maps)
+                let total = RouteMath.cumulative(coords).last ?? route.distance
+                for i in steps.indices {
+                    let end = i + 1 < steps.count ? steps[i + 1].startDistance : total
+                    steps[i].distance = max(0, end - steps[i].startDistance)
+                }
                 return RouteInfo(coordinates: coords, travelTime: route.expectedTravelTime, distance: route.distance,
                                  steps: steps, name: route.name, mode: mode,
                                  hasTolls: route.hasTolls, hasHighways: route.hasHighways,
                                  advisories: route.advisoryNotices)
             }
             .sorted { $0.travelTime < $1.travelTime }
-            DispatchQueue.main.async { completion(infos) }
+            // nome della via di partenza dalla posizione reale
+            DispatchQueue.main.async { Departure.addStreetName(to: infos, completion: completion) }
         }
     }
 

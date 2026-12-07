@@ -20,6 +20,9 @@ enum SearchPurpose: Equatable {
 }
 
 final class AppState: ObservableObject {
+    /// stato unico dell'app, usato sia dal telefono sia da CarPlay
+    static let shared = AppState()
+
     // MARK: Navigazione schermate
     @Published var phase: AppPhase = .splash
     @Published var showHeader = true
@@ -198,8 +201,11 @@ final class AppState: ObservableObject {
     // MARK: - Luoghi
 
     /// Pulsante centrale: fissa la posizione al centro della mappa / posizione attuale
-    func pinCurrentPosition() {
-        let coord = map.centerCoordinate ?? location.location?.coordinate
+    /// Mappa su cui agisce un comando: quella dell'auto se il comando arriva da CarPlay, altrimenti quella del telefono
+    func targetMap(fromCar: Bool) -> MapController { (fromCar ? map.mirror : nil) ?? map }
+
+    func pinCurrentPosition(fromCar: Bool = false) {
+        let coord = targetMap(fromCar: fromCar).centerCoordinate ?? location.location?.coordinate
         guard let c = coord else { return }
         pin(Place(name: "", address: "Ricerca indirizzo...", coordinate: c), fly: false)
         Geocoder.reverse(c) { [weak self] address in
@@ -366,21 +372,29 @@ final class AppState: ObservableObject {
 
     // MARK: Misura distanza (come Google Maps)
 
-    func startMeasuring(from place: Place) {
+    /// la misura segue il mirino della mappa (telefono o auto) da cui è stata avviata
+    private var measuringOnCar = false
+
+    func startMeasuring(from place: Place, fromCar: Bool = false) {
+        measuringOnCar = fromCar
         panel = .none
         pinnedPlace = nil
         map.removePin()
         map.setBottomInset(0)
         measurePoints = [place.coordinate]
         measuring = true
-        map.mapView?.setUserTrackingMode(.none, animated: false, completionHandler: nil)
+        // entrambe le mappe (telefono e CarPlay) si centrano sul punto di partenza della misura
+        for m in [map.mapView, map.mirror?.mapView].compactMap({ $0 }) {
+            m.setUserTrackingMode(.none, animated: false, completionHandler: nil)
+            m.setCenter(place.coordinate, animated: true)
+        }
         tracking = .none
-        map.mapView?.setCenter(place.coordinate, animated: true)
         updateMeasure()
     }
 
-    func addMeasurePoint() {
-        guard let c = map.centerCoordinate else { return }
+    func addMeasurePoint(fromCar: Bool = false) {
+        measuringOnCar = fromCar
+        guard let c = targetMap(fromCar: fromCar).centerCoordinate else { return }
         measurePoints.append(c)
         updateMeasure()
     }
@@ -400,7 +414,7 @@ final class AppState: ObservableObject {
     func updateMeasure() {
         guard measuring else { return }
         var pts = measurePoints
-        if let c = map.centerCoordinate { pts.append(c) }
+        if let c = targetMap(fromCar: measuringOnCar).centerCoordinate { pts.append(c) }
         var total = 0.0
         for i in 1..<max(1, pts.count) {
             total += CLLocation(latitude: pts[i - 1].latitude, longitude: pts[i - 1].longitude)
@@ -446,7 +460,8 @@ final class AppState: ObservableObject {
         map.showResults(items)
     }
 
-    func searchCategory(_ query: String, inVisibleArea: Bool = false) {
+    func searchCategory(_ query: String, inVisibleArea: Bool = false, fromCar: Bool = false) {
+        let map = targetMap(fromCar: fromCar)
         let req = MKLocalSearch.Request()
         req.naturalLanguageQuery = query
         req.resultTypes = [.pointOfInterest, .address]
@@ -467,16 +482,18 @@ final class AppState: ObservableObject {
     }
 
     /// La mappa è stata spostata lontano dai risultati → mostra "Cerca in questa zona"
-    func mapMoved() {
-        if measuring { updateMeasure() }
-        guard panel == .results, let c = map.centerCoordinate, let rc = resultsCenter else { return }
+    /// `source`: la mappa che si è mossa (telefono o CarPlay)
+    func mapMoved(from source: MapController? = nil) {
+        let moved = source ?? map
+        if measuring && (moved === targetMap(fromCar: measuringOnCar)) { updateMeasure() }
+        guard panel == .results, let c = moved.centerCoordinate, let rc = resultsCenter else { return }
         let moved = CLLocation(latitude: c.latitude, longitude: c.longitude).distance(from: rc) > 900
         if moved != showSearchArea { showSearchArea = moved }
     }
 
-    func searchThisArea() {
+    func searchThisArea(fromCar: Bool = false) {
         showSearchArea = false
-        searchCategory(resultsTitle, inVisibleArea: true)
+        searchCategory(resultsTitle, inVisibleArea: true, fromCar: fromCar)
     }
 
     func closeResults() {

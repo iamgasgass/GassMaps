@@ -107,6 +107,48 @@ Organizzate come Google Maps:
 
 ---
 
+## 🚗 CarPlay
+
+**Sullo schermo dell'auto c'è la schermata principale di GassMaps in orizzontale, identica al telefono** (stessa vista
+`MainMapScreen`, con una seconda mappa che riceve le stesse azioni di quella del telefono) e **tutti i pulsanti dell'app,
+con lo stesso nome, la stessa icona e la stessa funzione**.
+
+Apple non consegna i tocchi alle viste disegnate dalle app sullo schermo dell'auto: *"CarPlay doesn't deliver tap or drag
+events to the view controller you associate with a CPWindow object. All interactions with your map content occur through
+the CPMapTemplate"* ([CPWindow](https://developer.apple.com/documentation/carplay/cpwindow)). Per questo i pulsanti sono
+riportati nei comandi di CarPlay, schermata per schermata:
+
+| Schermata | In alto | "•••" (tutti gli altri pulsanti della schermata) |
+|---|---|---|
+| Mappa | Selezione mappa · Cerca · Impostazioni | chip delle categorie, Livelli, Bussola, Posizioni salvate, segnaposto al centro, posizione, La tua posizione, luoghi al centro |
+| Scheda del luogo | Chiudi · Indicazioni · Avvia | Chiama, Salva, Condividi, Sito web, menu ••• (Casa, Lavoro, parcheggio, elenchi, nota, Misura distanza, copia Plus Code/coordinate/indirizzo) |
+| Indicazioni | Chiudi · Avvia | partenza, tappa, inverti, orario, Auto/A piedi/Mezzi, percorsi, evita pedaggi/autostrade, Passaggi, Linee e orari |
+| Guida | Voce · Vista dall'alto · Termina | Riposiziona, percorsi alternativi, bussola, Cerca lungo il percorso, Condividi orario di arrivo, Passaggi |
+| Risultati | Chiudi · Cerca · Impostazioni | risultati, Cerca in questa zona, categorie |
+| Posizioni salvate / La tua posizione | Chiudi · Cerca · Impostazioni | Casa, Lavoro, parcheggio, elenchi, elimina · Salva parcheggio, Condividi, Calibra, Salva, Nelle vicinanze |
+| Misura distanza | Chiudi · Annulla · Aggiungi punto | distanza totale |
+
+**Cerca** ha le stesse sezioni del telefono (tastiera con i suggerimenti, ricerca vocale, Casa/Lavoro, Cronologia,
+Trova nelle vicinanze; scelta di partenza e tappa). **Impostazioni** ha tutte le pagine e le righe del telefono.
+Ciò che sul telefono si fa toccando la mappa (un'icona, la freccia, un percorso alternativo, pressione prolungata) si fa
+sul centro della mappa dell'auto, che si sposta con le frecce di CarPlay o col dito. Condividi e Valuta l'app si aprono
+sull'iPhone, perché il foglio di condivisione esiste solo lì. A destra: posizione/bussola, sposta, zoom.
+Le barre di CarPlay si nascondono da sole e resta l'interfaccia di GassMaps.
+
+Anche: mappa nel widget della **Dashboard** di CarPlay (con scorciatoie Casa/Lavoro) e nel **quadro strumenti**.
+Con CarPlay collegato la posizione continua ad aggiornarsi anche a telefono bloccato e la mappa continua a essere disegnata.
+
+**Entitlement.** CarPlay mostra l'app solo se è firmata con `com.apple.developer.carplay-maps`
+([`GassMaps.entitlements`](GassMaps.entitlements)). Il workflow lo incorpora nell'IPA con una firma ad hoc:
+
+| Installazione | CarPlay |
+|---|---|
+| TrollStore | ✅ l'entitlement viene mantenuto |
+| Feather / ESign con certificato il cui profilo include CarPlay | ✅ |
+| Sideloadly / AltStore / SideStore con Apple ID gratuito, certificati enterprise comuni | ❌ il profilo non contiene l'entitlement: l'app funziona sul telefono ma non compare in CarPlay |
+
+---
+
 ## 📦 Compilare l'IPA con GitHub Actions
 
 1. Carica **tutto** il contenuto della cartella nel repository, compresa la cartella nascosta **`.github`**.
@@ -138,6 +180,7 @@ open GassMaps.xcodeproj
 ```
 GassMaps/
 ├── App/            avvio, stato dell'app, configurazione, font
+├── CarPlay/        scena CarPlay: mappa, destinazioni, ricerca, anteprima, guida
 ├── Models/         temi, luoghi, percorsi
 ├── Services/       posizione, ricerca, percorsi, navigazione, ricerca vocale
 ├── Map/            mappa MapLibre, icone, texture, freccia, segnaposto

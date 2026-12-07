@@ -358,8 +358,8 @@ private struct VehicleSettings: View {
                 avatarRow(1, "Alternative")
             }
             SettingsSection(title: "Veicoli connessi",
-                            footer: "GassMaps non è ancora disponibile su CarPlay: collegando l'iPhone all'auto la guida vocale passa dagli altoparlanti dell'auto tramite Bluetooth.") {
-                PrefRow(icon: "carplay", title: "CarPlay", subtitle: "Non disponibile")
+                            footer: "Con CarPlay lo schermo dell'auto mostra GassMaps in orizzontale come sul telefono; i comandi sono nei pulsanti e negli elenchi di CarPlay.") {
+                PrefRow(icon: "carplay", title: "CarPlay", subtitle: "Disponibile")
             }
         }
     }
@@ -607,8 +607,9 @@ final class OfflineMaps: ObservableObject {
         }
     }
 
-    func downloadVisibleArea(state: AppState) {
-        guard let map = state.map.mapView else { return }
+    /// `fromCar`: scarica la zona visibile sulla mappa di CarPlay
+    func downloadVisibleArea(state: AppState, fromCar: Bool = false) {
+        guard let map = state.targetMap(fromCar: fromCar).mapView else { return }
         error = nil
         let bounds = map.visibleCoordinateBounds
         let fromZoom = max(0, floor(map.zoomLevel) - 2)

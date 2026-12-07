@@ -79,8 +79,18 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R build/DerivedData/Build/Products/Release-iphoneos/GassMaps.app Payload/
+          APP=Payload/GassMaps.app
           # rimuove eventuali firme residue
           find Payload -name "_CodeSignature" -type d -prune -exec rm -rf {} +
+          # firma ad hoc con l'entitlement di CarPlay incorporato nell'eseguibile
+          # (TrollStore lo mantiene; Feather/ESign/Sideloadly lo mantengono solo se il profilo lo consente)
+          if [ -d "$APP/Frameworks" ]; then
+            find "$APP/Frameworks" -maxdepth 1 \( -name "*.framework" -o -name "*.dylib" \) \
+              -exec codesign --force --sign - --timestamp=none {} \;
+          fi
+          codesign --force --sign - --timestamp=none --entitlements GassMaps.entitlements "$APP"
+          codesign -d --entitlements - "$APP" | tee /dev/stderr | grep -q "carplay-maps"
+          echo "✅ Entitlement CarPlay incorporato" >> "$GITHUB_STEP_SUMMARY"
           zip -qry GassMaps-unsigned.ipa Payload
           ls -lh GassMaps-unsigned.ipa
 

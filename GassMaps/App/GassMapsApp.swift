@@ -2,7 +2,8 @@ import SwiftUI
 
 @main
 struct GassMapsApp: App {
-    @StateObject private var state = AppState()
+    // istanza unica condivisa con CarPlay (la scena dell'auto può partire anche senza l'app aperta sul telefono)
+    @StateObject private var state = AppState.shared
 
     var body: some Scene {
         WindowGroup {

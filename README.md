@@ -1,43 +1,116 @@
 <div align="center">
 
-# 🗺️ GassMaps
+<img src=".github/assets/icon.png" width="128" height="128" alt="Icona di GassMaps">
+
+# GassMaps
 
 **Il mondo reale in stile videogioco, con le funzioni di un navigatore vero.**
 
-![iOS](https://img.shields.io/badge/iOS-26%2B-black?logo=apple)
-![Swift](https://img.shields.io/badge/Swift-5-orange?logo=swift)
-![SwiftUI](https://img.shields.io/badge/UI-SwiftUI%20%C2%B7%20Liquid%20Glass-0A84FF)
-![MapLibre](https://img.shields.io/badge/Mappa-MapLibre%20Native-396CB2)
-![Build](https://img.shields.io/badge/IPA-non%20firmata-6E40C9)
+Mappa reale in 13 temi ispirati ai videogiochi · navigazione svolta per svolta · guida vocale in italiano · Liquid Glass
+
+<br>
+
+[![Build](https://github.com/iamgasgass/GassMaps/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/iamgasgass/GassMaps/actions/workflows/build.yml)
+[![Ultimo commit](https://img.shields.io/github/last-commit/iamgasgass/GassMaps?label=ultimo%20commit&color=6E40C9)](https://github.com/iamgasgass/GassMaps/commits/main)
+![Versione](https://img.shields.io/badge/versione-1.0.0-6E40C9)
+
+![Piattaforma](https://img.shields.io/badge/piattaforma-iOS%2026%2B-000000?logo=apple&logoColor=white)
+![Dispositivo](https://img.shields.io/badge/dispositivo-iPhone-000000?logo=apple&logoColor=white)
+![Swift](https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white)
+![SwiftUI](https://img.shields.io/badge/SwiftUI-Liquid%20Glass-0A84FF?logo=swift&logoColor=white)
+![Xcode](https://img.shields.io/badge/Xcode-26-147EFB?logo=xcode&logoColor=white)
+
+![MapLibre](https://img.shields.io/badge/mappa-MapLibre%20Native%206.8%2B-396CB2?logo=maplibre&logoColor=white)
+![MapKit](https://img.shields.io/badge/ricerca%20e%20percorsi-Apple%20MapKit-34C759?logo=apple&logoColor=white)
+![OpenStreetMap](https://img.shields.io/badge/dati-OpenStreetMap-7EBC6F?logo=openstreetmap&logoColor=white)
+![XcodeGen](https://img.shields.io/badge/progetto-XcodeGen-1F6FEB)
+![IPA](https://img.shields.io/badge/IPA-non%20firmata-8A2BE2)
+![Lingua](https://img.shields.io/badge/lingua-italiano-009246)
+
+[Installazione](#-installazione) ·
+[Temi](#-temi) ·
+[Funzioni](#-funzioni) ·
+[Navigazione](#-navigazione-e-guida-vocale) ·
+[Compilazione](#-compilazione) ·
+[Struttura](#%EF%B8%8F-struttura-del-progetto)
 
 </div>
 
-GassMaps è un'app iOS (SwiftUI + MapLibre) che mostra la mappa reale in **13 temi ispirati ai videogiochi**,
-con navigazione svolta per svolta, ricerca, percorsi alternativi e guida vocale in italiano.
-L'interfaccia è interamente in **Liquid Glass nativo** di iOS 26.
-
 ---
 
-## Indice
+## 📖 Indice
 
+- [Panoramica](#-panoramica)
+- [Requisiti](#-requisiti)
+- [Installazione](#-installazione)
 - [Temi](#-temi)
 - [Funzioni](#-funzioni)
-- [Impostazioni](#️-impostazioni)
-- [Compilare l'IPA con GitHub Actions](#-compilare-lipa-con-github-actions)
-- [Compilare in locale](#-compilare-in-locale)
-- [Struttura del progetto](#-struttura-del-progetto)
-- [Personalizzazione](#-personalizzazione)
+- [Navigazione e guida vocale](#-navigazione-e-guida-vocale)
+- [Impostazioni](#%EF%B8%8F-impostazioni)
+- [Permessi e privacy](#-permessi-e-privacy)
+- [CarPlay](#-carplay)
+- [Compilazione](#-compilazione)
+- [Struttura del progetto](#%EF%B8%8F-struttura-del-progetto)
+- [Personalizzazione](#%EF%B8%8F-personalizzazione)
 - [Font della splash](#-font-della-splash)
 - [Dati, licenze e limiti](#-dati-licenze-e-limiti)
 
 ---
 
+## 🌍 Panoramica
+
+GassMaps è un'app iOS scritta in **SwiftUI** che mostra la mappa reale come in un videogioco: ogni tema ha la sua
+mappa, le sue icone dei luoghi, il suo globo 3D e la sua schermata d'avvio. Sotto la grafica c'è un navigatore
+completo: ricerca, schede dei luoghi, percorsi alternativi, navigazione svolta per svolta con le istruzioni di
+Apple Maps e guida vocale in italiano.
+
+| | |
+|---|---|
+| **Mappa** | [MapLibre Native](https://maplibre.org) con stili generati per ogni tema, tile vettoriali [OpenFreeMap](https://openfreemap.org) |
+| **Ricerca, indirizzi, percorsi** | Apple MapKit (`MKLocalSearch`, `MKDirections`, `CLGeocoder`) |
+| **Posizione** | Core Location alla massima precisione, con filtro di Kalman contro i salti del GPS |
+| **Interfaccia** | SwiftUI con il **Liquid Glass** nativo di iOS 26, in verticale e in orizzontale |
+| **Progetto** | generato con [XcodeGen](https://github.com/yonaskolb/XcodeGen) da `project.yml`, IPA compilata da GitHub Actions |
+
+---
+
+## 📋 Requisiti
+
+| Uso | Requisiti |
+|---|---|
+| Installare l'app | iPhone con **iOS 26** o successivo, uno strumento di sideload o un certificato |
+| Compilare in locale | Mac con **Xcode 26** (SDK di iOS 26), [Homebrew](https://brew.sh) e XcodeGen |
+| Compilare con GitHub Actions | nessuno: il workflow usa il runner `macos-26` |
+
+L'app è solo per iPhone (`TARGETED_DEVICE_FAMILY = 1`) e funziona in verticale e in orizzontale.
+
+---
+
+## 📲 Installazione
+
+1. Apri **[Actions → Build unsigned IPA](https://github.com/iamgasgass/GassMaps/actions/workflows/build.yml)**
+   e scegli l'ultima esecuzione riuscita su `main` (serve aver fatto l'accesso a GitHub).
+2. In fondo alla pagina scarica l'artifact **`GassMaps-unsigned-ipa`**: contiene `GassMaps-unsigned.ipa`.
+3. Firma e installa l'IPA con il tuo strumento:
+   [Sideloadly](https://sideloadly.io), [AltStore](https://altstore.io), [SideStore](https://sidestore.io),
+   Feather, ESign oppure TrollStore.
+
+> [!NOTE]
+> L'IPA è **non firmata**: lo strumento di installazione la firma con il tuo certificato.
+> Con un Apple ID gratuito l'app va reinstallata ogni 7 giorni.
+
+Quando viene pubblicato un tag `v*` (per esempio `v1.0.0`), l'IPA compare anche nelle
+[**Releases**](https://github.com/iamgasgass/GassMaps/releases).
+
+---
+
 ## 🎨 Temi
 
-Si scelgono dal **globo 3D** (pulsante 🌍): ogni tema ha la sua mappa, le sue icone dei luoghi, il suo globo e la sua splash.
+Si scelgono dal **globo 3D** (pulsante 🌍 in alto a sinistra) o da *Impostazioni → App e display → Tema della mappa*.
+Ogni tema ha mappa, icone dei luoghi, globo, inclinazione 3D, colore del percorso e freccia di posizione propri.
 
 | # | Tema | Stile |
-|---|------|-------|
+|:-:|---|---|
 | 1 | Dust Valley | pergamena seppia western, edifici a inchiostro |
 | 2 | **Vice Noir** *(predefinito)* | noir urbano scuro, strade a doppia linea, icone nere con contorno bianco |
 | 3 | Bunker OS | terminale verde fosforescente, icone esagonali |
@@ -54,82 +127,170 @@ Si scelgono dal **globo 3D** (pulsante 🌍): ogni tema ha la sua mappa, le sue 
 
 > Gli stili sono ispirati ai videogiochi ma **disegnati da zero**: nessuna mappa, icona o grafica originale è inclusa.
 
+### Icone dell'app
+
+<table>
+  <tr>
+    <td align="center"><img src=".github/assets/icon.png" width="88" alt="Icona Classica"><br><b>Classica</b></td>
+    <td align="center"><img src=".github/assets/icon-light.png" width="88" alt="Icona Chiara"><br><b>Chiara</b></td>
+    <td align="center"><img src=".github/assets/icon-neon.png" width="88" alt="Icona Neon"><br><b>Neon</b></td>
+  </tr>
+</table>
+
+Si cambiano da *Impostazioni → App e display → Icona app*.
+
 ---
 
 ## ✨ Funzioni
 
-### Mappa
-- **Verticale e orizzontale**: in orizzontale, come Google Maps, ricerca, schede e navigazione stanno in una colonna a sinistra e la mappa si centra nello spazio libero a destra
-- Vista 3D inclinata (per tema), nomi delle vie, sensi unici, numeri civici, sigle stradali (SS18…)
-- **Freccia della posizione** che segue la bussola da fermo e la direzione di marcia in movimento, con cono di precisione
-- **Bussola** sempre visibile sotto *Livelli*: tacche, nord in rosso e lettera N / E / S / O; tocco per tornare al nord
-- **Livelli**: tema o satellite, trasporti pubblici, piste ciclabili
-- **Pulsante posizione** come Google Maps: centra → modalità bussola → nord in alto
+<details open>
+<summary><b>🗺️ Mappa</b></summary>
 
-### Ricerca
-- Suggerimenti in tempo reale, cronologia, *Trova nelle vicinanze*, chip rapidi (Ristoranti, Benzina, Caffè…)
-- **Ricerca vocale** in italiano, **ricerca per coordinate** (`40.85, 14.26`)
+- **Verticale e orizzontale**: in orizzontale ricerca, schede e navigazione stanno in una colonna a sinistra
+  e la mappa si centra nello spazio libero a destra
+- Vista 3D inclinata (propria di ogni tema), nomi delle vie, sensi unici, numeri civici, sigle stradali (SS18…)
+- **Freccia della posizione** che segue la bussola da ferma e la direzione di marcia in movimento, con cono di precisione
+- **Bussola** sotto *Livelli*: tacche, nord in rosso e lettera N / E / S / O; toccala per tornare col nord in alto
+- **Livelli**: tema o satellite, trasporti pubblici, piste ciclabili
+- **Pulsante posizione**: centra → modalità bussola → nord in alto
+- **Segnaposto blu** per fissare il punto al centro della mappa, pressione prolungata per fissare un punto qualsiasi
+
+</details>
+
+<details open>
+<summary><b>🔎 Ricerca</b></summary>
+
+- Suggerimenti in tempo reale, cronologia, Casa e Lavoro, *Trova nelle vicinanze*
+- Chip rapidi sotto la barra: Ristoranti, Benzina (Ricarica elettrica con auto elettrica o plug-in), Caffè,
+  Supermercati, Hotel, Farmacie, Parcheggi, Bancomat, Ospedali
+- **Ricerca vocale** in italiano e **ricerca per coordinate** (es. `40.85, 14.26`)
+- Le ricerche generiche (es. "pizzeria") aprono l'elenco sulla mappa, gli indirizzi la scheda del luogo
 - *Cerca in questa zona* quando sposti la mappa sui risultati
 
-### Luoghi
-- Scheda del luogo con categoria, indirizzo, **Plus Code**, tempi in auto e a piedi, chiama, sito web, condividi
-- Menu ••• : Casa, Lavoro, **parcheggio auto**, elenchi, **note personali**, **misura distanza**, copia coordinate
-- **Elenchi** *Preferiti / Da visitare / Luoghi speciali* con filtri
-- Tocco sulla freccia → **La tua posizione**: indirizzo, precisione, salva parcheggio, condividi, calibra bussola
+</details>
 
-### Indicazioni e navigazione
-- Auto / A piedi / Mezzi, **percorsi alternativi**, evita pedaggi o autostrade, tappa intermedia, orario di partenza
-- **Navigazione svolta per svolta**: freccia della manovra, “Poi…”, guida vocale, ricalcolo automatico, tachimetro
-- Destra/sinistra **verificate sulla forma reale della strada** (rotonde comprese) e avvisi vocali in base alla velocità
-- Vista con molta strada davanti, tratto percorso che sparisce, zoom secondo la velocità
-- **Vista dall'alto**, **Riposiziona**, **percorsi alternativi durante la guida** (“4 min in più”, “Durata simile”)
-- Cerca lungo il percorso, condividi l'orario di arrivo, funziona anche a schermo spento
+<details open>
+<summary><b>📍 Luoghi</b></summary>
+
+- Scheda del luogo: categoria, indirizzo, **Plus Code**, tempi in auto e a piedi, distanza, chiama, sito web, condividi
+- Menu **•••**: imposta come Casa, Lavoro o **parcheggio auto**, salva in un elenco, **note personali**,
+  **misura distanza**, copia Plus Code, coordinate o indirizzo
+- **Elenchi** *Preferiti*, *Da visitare*, *Luoghi speciali* con filtri
+- Tocco sulla freccia → **La tua posizione**: indirizzo, coordinate, precisione, salva parcheggio,
+  condividi, calibra la bussola, luoghi nelle vicinanze
+- **Luoghi esplorati**: la scheda ti dice se sei stato il primo ad arrivarci
+
+</details>
+
+<details open>
+<summary><b>🧭 Indicazioni</b></summary>
+
+- Auto, a piedi, mezzi pubblici (con il tempo di ogni modalità) e **percorsi alternativi**
+  con durata, distanza, pedaggi, autostrade e orario d'arrivo
+- Partenza diversa dalla tua posizione, **inversione** partenza/destinazione, **tappa intermedia**, **orario di partenza**
+- Evita pedaggi, evita autostrade, elenco dei **passaggi**
+- Mezzi pubblici: tempo stimato e apertura di linee e orari in Mappe di Apple
+
+</details>
+
+---
+
+## 🔊 Navigazione e guida vocale
+
+Le indicazioni **partono dalla tua posizione reale** e riportano **esattamente il testo di Apple Maps**: le frecce
+derivano dallo stesso testo, quindi freccia e istruzione dicono sempre la stessa cosa.
+
+| Momento | Cosa vedi e senti |
+|---|---|
+| Avvio | *"Procedi verso nord su Via Roma in direzione di Via Verdi"*: direzione misurata sul percorso, via ricavata dalla tua posizione |
+| Avvicinamento | *"Tra 300 metri, gira a destra su Via Verdi"*: avvisi in base alla velocità, distanze in cifre tonde |
+| Manovre ravvicinate | *"Gira a destra su Via Verdi, poi gira a sinistra su Via Bianchi"* e il riquadro **Poi** sotto il banner |
+| Dopo una svolta | *"Prosegui su Via Verdi per 3 chilometri"* quando la manovra successiva è lontana |
+| Arrivo | *"La destinazione è sulla destra"* (o sinistra), oppure *"Sei arrivato a destinazione"* |
+
+- Se all'avvio sei a pochi metri dalla strada (es. in un parcheggio), il percorso viene allungato fino a te;
+  se ti sei spostato, si ricalcola dal punto in cui sei
+- **Ricalcolo automatico** fuori percorso, a una svolta mancata o in contromano; il nuovo percorso privilegia
+  la direzione in cui stai già andando
+- Vista con molta strada davanti, tratto percorso che sparisce, **zoom secondo la velocità**, tachimetro
+- **Vista dall'alto**, **Riposiziona** e **percorsi alternativi durante la guida** ("4 min in più", "Durata simile")
+- Cerca lungo il percorso (benzinai, ricarica, ristoranti…) e aggiungi una tappa, condividi l'orario di arrivo
+- Funziona anche **a schermo spento**: posizione e voce continuano in background
 - **Avatar di guida**: *Default* (freccia del tema) o *Alternative* (disco blu con freccia bianca)
-
-### Posizione
-- Core Location alla massima precisione, filtro anti-salti, precisione completa richiesta se è attiva quella approssimativa
 
 ---
 
 ## ⚙️ Impostazioni
 
-Organizzate come Google Maps:
-
 | Sezione | Contenuto |
-|---------|-----------|
-| App e display | tema, icona app, unità, bussola, scala, vista 3D, feedback aptico, accessibilità |
-| Navigazione | voce, volume, velocità della voce, evita autostrade/pedaggi, tachimetro, schermo acceso, modalità predefinita |
-| I tuoi veicoli | tipo di motore (con elettrico propone la ricarica), avatar di guida |
-| Posizione e privacy | permessi, luoghi esplorati, parcheggio, cronologia, Casa/Lavoro, cancella i miei dati |
-| Mappe offline | scarica la zona visibile, aggiorna, elimina, svuota cache |
-| Notifiche | promemoria parcheggio, consigli settimanali |
-| Informazioni e termini | versione, termini, privacy, note legali, valuta l'app, condividi, contatti |
+|---|---|
+| App e display | tema della mappa, icona app, unità di distanza, bussola, scala, vista 3D, feedback aptico, accessibilità |
+| Navigazione | indicazioni vocali, volume e velocità della voce, prova la voce, evita autostrade/pedaggi, tachimetro, schermo acceso, modalità predefinita |
+| I tuoi veicoli | tipo di motore (con elettrico o plug-in propone la ricarica), avatar di guida |
+| Posizione e privacy | accesso alla posizione, luoghi esplorati, parcheggio, cronologia, Casa/Lavoro, cancella i miei dati |
+| Mappe offline | scarica la zona visibile, aggiorna, elimina, svuota la cache |
+| Notifiche | promemoria del parcheggio (da 1 a 8 ore), consigli settimanali per esplorare |
+| Informazioni e termini | versione, termini, privacy, note legali, valuta l'app, condividi, community Discord, contatti, ripristina acquisti |
 
 ---
 
-## 📦 Compilare l'IPA con GitHub Actions
+## 🔒 Permessi e privacy
 
-1. Carica **tutto** il contenuto della cartella nel repository, compresa la cartella nascosta **`.github`**.
-2. Il workflow [`build.yml`](.github/workflows/build.yml) parte a ogni push su `main`
-   (oppure da **Actions → Build unsigned IPA → Run workflow**).
-3. A build verde scarica l'artifact **`GassMaps-unsigned-ipa`** → `GassMaps-unsigned.ipa`.
-4. Firmala e installala con il tuo strumento (Sideloadly, AltStore, Feather, ESign, TrollStore…).
-5. Con un tag `v1.0.0` l'IPA viene pubblicata anche come **Release**.
+| Permesso | A cosa serve |
+|---|---|
+| Posizione (mentre usi l'app / sempre) | mappa, percorsi, luoghi vicini, navigazione a schermo spento |
+| Posizione precisa (temporanea) | navigazione, se è attiva solo la posizione approssimativa |
+| Microfono e riconoscimento vocale | ricerca vocale |
+| Notifiche *(facoltative)* | promemoria del parcheggio e consigli |
 
+GassMaps **non ha un server** e non raccoglie dati: luoghi salvati, cronologia, Casa/Lavoro e impostazioni restano
+sull'iPhone. Le richieste di rete vanno solo ai servizi della mappa: Apple (ricerca, indirizzi, percorsi),
+OpenFreeMap (tile della mappa) ed Esri (immagini satellitari, solo con il tema Street Heat o il livello *Satellite*).
+
+Modalità in background usate: `location` (navigazione a schermo spento) e `audio` (guida vocale).
+
+---
+
+## 🚗 CarPlay
+
+Il supporto a CarPlay è in sviluppo nel branch
+[**`CarPlay-UI`**](https://github.com/iamgasgass/GassMaps/tree/CarPlay-UI): lo schermo dell'auto mostra GassMaps
+in orizzontale, con tutti i pulsanti dell'app raggiungibili dai comandi di CarPlay.
+
+> [!IMPORTANT]
+> Per comparire in CarPlay l'app deve essere firmata con l'entitlement `com.apple.developer.carplay-maps`.
+> TrollStore lo mantiene; con un Apple ID gratuito (Sideloadly, AltStore, SideStore) viene rimosso.
+
+---
+
+## 🔨 Compilazione
+
+### Con GitHub Actions
+
+Il workflow [`build.yml`](.github/workflows/build.yml) compila l'IPA non firmata su un runner `macos-26` con Xcode 26.
+
+| Evento | Risultato |
+|---|---|
+| push su `main` o `master` | IPA nell'artifact **`GassMaps-unsigned-ipa`** |
+| pull request | stessa compilazione, per verificare le modifiche |
+| tag `v*` (es. `v1.0.0`) | IPA pubblicata anche nelle **Releases** |
+| *Actions → Build unsigned IPA → Run workflow* | compilazione manuale |
+
+Passaggi: XcodeGen genera il progetto, si risolvono i pacchetti Swift, `xcodebuild` compila senza firma,
+si controlla che l'eseguibile esista e sia `arm64`, poi si crea `GassMaps-unsigned.ipa`.
 Se la compilazione fallisce il workflow **si ferma** (nessuna IPA rotta) e mostra gli errori nel riepilogo;
 il log completo è nell'artifact **`xcodebuild-log`**.
 
-**Requisiti:** runner `macos-26`, Xcode 26, iOS 26+ su iPhone.
-
----
-
-## 💻 Compilare in locale
+### In locale
 
 ```bash
-brew install xcodegen
-xcodegen generate
-open GassMaps.xcodeproj
+brew install xcodegen          # una volta sola
+xcodegen generate              # crea GassMaps.xcodeproj da project.yml
+open GassMaps.xcodeproj        # poi scegli il tuo team in Signing & Capabilities
 ```
+
+`GassMaps.xcodeproj` è generato e non va salvato nel repository (è in `.gitignore`).
+Il pacchetto **MapLibre** (`maplibre-gl-native-distribution`, dalla 6.8.0) viene scaricato da Xcode alla prima apertura.
 
 ---
 
@@ -137,20 +298,20 @@ open GassMaps.xcodeproj
 
 ```
 GassMaps/
-├── App/            avvio, stato dell'app, configurazione, font
-├── Models/         temi, luoghi, percorsi
-├── Services/       posizione, ricerca, percorsi, navigazione, ricerca vocale
-├── Map/            mappa MapLibre, icone, texture, freccia, segnaposto
-├── Globe/          globo 3D della selezione dei temi
-├── Views/          schermate SwiftUI (mappa, pannelli, ricerca, impostazioni, splash)
-├── Styles/         stili MapLibre generati (un file per tema + uno per il globo)
-├── Fonts/          qui va il font della splash (non incluso)
-└── Assets.xcassets icone dell'app e colori
+├── App/              avvio, stato dell'app, configurazione, registrazione dei font
+├── Models/           temi, luoghi, percorsi, unità di misura
+├── Services/         posizione, ricerca, percorsi, navigazione e guida vocale, ricerca vocale
+├── Map/              mappa MapLibre, icone dei luoghi, texture, freccia, segnaposto
+├── Globe/            globo 3D della selezione dei temi
+├── Views/            schermate SwiftUI (mappa, pannelli, ricerca, impostazioni, selezione mappa, splash)
+├── Styles/           stili MapLibre generati (uno per tema + uno per il globo)
+├── Fonts/            qui va il font della splash (non incluso)
+└── Assets.xcassets/  icone dell'app (Classica, Chiara, Neon) e colori
 tools/
 ├── generate_styles.py   genera gli stili dei temi
 └── generate_icons.py    genera le icone dell'app
-project.yml               progetto XcodeGen
-.github/workflows/        build dell'IPA non firmata
+project.yml              progetto XcodeGen (target, Info.plist, permessi, pacchetti)
+.github/workflows/       compilazione dell'IPA non firmata
 ```
 
 ---
@@ -158,33 +319,45 @@ project.yml               progetto XcodeGen
 ## 🛠️ Personalizzazione
 
 | Cosa | Dove |
-|------|------|
-| Link (Discord, privacy, termini, email) | `GassMaps/App/AppConfig.swift` |
-| Colori e stile delle mappe | `tools/generate_styles.py` → poi `python3 tools/generate_styles.py` |
+|---|---|
+| Link (Discord, privacy, termini, email) e testo di condivisione | `GassMaps/App/AppConfig.swift` |
+| Colori e stile delle mappe | `tools/generate_styles.py`, poi `python3 tools/generate_styles.py` |
 | Nomi, colori del globo, freccia e inclinazione dei temi | `GassMaps/Models/MapTheme.swift` |
 | Icone dei luoghi per tema | `GassMaps/Map/MapIcons.swift` |
 | Texture (pergamena, blocchi, mimetico…) | `GassMaps/Map/Textures.swift` |
 | Icone dell'app | `tools/generate_icons.py` |
+| Identificatore del bundle e versione | `project.yml` (`com.iamgasgass.GassMaps`, `MARKETING_VERSION`) |
 
 ---
 
 ## 🔤 Font della splash
 
 La scritta **GassMaps** usa il font *Pricedown*, che per licenza non può stare nel repository.
-Scaricalo gratis da [Typodermic](https://typodermicfonts.com/pricedown/) e copia il file `.ttf`/`.otf` in `GassMaps/Fonts/`:
-l'app lo trova da sola. Senza il file viene usato un sostituto simile.
+Scaricalo gratis da [Typodermic](https://typodermicfonts.com/pricedown/) e copia il file `.ttf`/`.otf` in
+`GassMaps/Fonts/`: l'app lo trova e lo registra da sola. Senza il file viene usato un font sostitutivo simile.
 
 ---
 
 ## 📄 Dati, licenze e limiti
 
-- Mappe: tile vettoriali gratuiti di [OpenFreeMap](https://openfreemap.org), dati © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL; attribuzione sempre visibile con il pulsante ⓘ)
-- Rendering: [MapLibre Native](https://maplibre.org)
-- Ricerca, indirizzi e percorsi: Apple MapKit
-- Satellite (Street Heat e livello *Satellite*): Esri World Imagery © Esri, Maxar, Earthstar Geographics — per un uso commerciale verifica i termini Esri
+| Componente | Fonte e licenza |
+|---|---|
+| Dati della mappa | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenza ODbL (attribuzione sempre visibile con il pulsante ⓘ) |
+| Tile vettoriali | [OpenFreeMap](https://openfreemap.org), gratuiti |
+| Rendering | [MapLibre Native](https://github.com/maplibre/maplibre-native), licenza BSD-2-Clause |
+| Ricerca, indirizzi, percorsi | Apple MapKit |
+| Satellite (Street Heat e livello *Satellite*) | Esri World Imagery © Esri, Maxar, Earthstar Geographics; per un uso commerciale verifica i termini Esri |
 
-**Non disponibili** (dati non accessibili gratuitamente): traffico in tempo reale, Street View, corsie e limiti di velocità,
-orari, recensioni e foto dei luoghi, percorsi dettagliati dei mezzi pubblici, condivisione della posizione in tempo reale, CarPlay.
-Le mappe offline mostrano la mappa senza rete, ma ricerca e percorsi richiedono internet.
+**Non disponibili**, perché i dati non sono accessibili gratuitamente: traffico in tempo reale, Street View,
+corsie e limiti di velocità, orari, recensioni e foto dei luoghi, percorsi dettagliati dei mezzi pubblici,
+condivisione della posizione in tempo reale. Le mappe offline mostrano la mappa senza rete,
+ma ricerca e percorsi richiedono internet.
 
-GassMaps è un progetto indipendente e non è affiliato ai produttori dei giochi a cui si ispirano i temi.
+---
+
+<div align="center">
+
+<sub>GassMaps è un progetto indipendente e non è affiliato ai produttori dei giochi a cui si ispirano i temi,
+né ad Apple, OpenStreetMap, OpenFreeMap, MapLibre o Esri.</sub>
+
+</div>

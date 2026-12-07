@@ -13,7 +13,8 @@ permissions:
 jobs:
   build:
     name: Build GassMaps.ipa (unsigned)
-    runs-on: macos-26
+    # runner con l'Xcode più recente (oggi Xcode 27.x, SDK di iOS 27); macos-26 arriva solo a Xcode 26.6
+    runs-on: xcode-27
     timeout-minutes: 45
 
     steps:
@@ -23,10 +24,13 @@ jobs:
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '26'   # Liquid Glass richiede l'SDK di iOS 26
+          xcode-version: latest-stable   # sempre l'ultima versione stabile installata sul runner
 
       - name: Show Xcode version
-        run: xcodebuild -version
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos
+          echo "🛠️ $(xcodebuild -version | head -1) · SDK $(xcrun --sdk iphoneos --show-sdk-version)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Install XcodeGen
         run: brew install xcodegen

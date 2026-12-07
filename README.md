@@ -18,7 +18,7 @@ Mappa reale in 13 temi ispirati ai videogiochi · navigazione svolta per svolta 
 ![Dispositivo](https://img.shields.io/badge/dispositivo-iPhone-000000?logo=apple&logoColor=white)
 ![Swift](https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/SwiftUI-Liquid%20Glass-0A84FF?logo=swift&logoColor=white)
-![Xcode](https://img.shields.io/badge/Xcode-26-147EFB?logo=xcode&logoColor=white)
+![Xcode](https://img.shields.io/badge/Xcode-27-147EFB?logo=xcode&logoColor=white)
 
 ![MapLibre](https://img.shields.io/badge/mappa-MapLibre%20Native%206.8%2B-396CB2?logo=maplibre&logoColor=white)
 ![MapKit](https://img.shields.io/badge/ricerca%20e%20percorsi-Apple%20MapKit-34C759?logo=apple&logoColor=white)
@@ -82,8 +82,8 @@ Apple Maps e guida vocale in italiano.
 | Uso | Requisiti |
 |---|---|
 | Installare l'app | iPhone con **iOS 26** o successivo, uno strumento di sideload o un certificato |
-| Compilare in locale | Mac con **Xcode 26** (SDK di iOS 26), [Homebrew](https://brew.sh) e XcodeGen |
-| Compilare con GitHub Actions | nessuno: il workflow usa il runner `macos-26` |
+| Compilare in locale | Mac con **Xcode 27** (consigliato; minimo Xcode 26), [Homebrew](https://brew.sh) e XcodeGen |
+| Compilare con GitHub Actions | nessuno: il workflow usa il runner `xcode-27` con l'ultima versione stabile di Xcode |
 
 L'app è solo per iPhone (`TARGETED_DEVICE_FAMILY = 1`) e funziona in verticale e in orizzontale.
 
@@ -300,7 +300,9 @@ Con CarPlay collegato la posizione continua ad aggiornarsi anche a telefono bloc
 
 ### Con GitHub Actions
 
-Il workflow [`build.yml`](.github/workflows/build.yml) compila l'IPA non firmata su un runner `macos-26` con Xcode 26.
+Il workflow [`build.yml`](.github/workflows/build.yml) compila l'IPA non firmata sul runner `xcode-27` di GitHub (macOS 27)
+con **l'ultima versione stabile di Xcode** installata (oggi Xcode 27.2, SDK di iOS 27.2); versione di Xcode e SDK
+usate compaiono nel riepilogo di ogni build. L'app resta compatibile con iOS 26.
 
 | Evento | Risultato |
 |---|---|

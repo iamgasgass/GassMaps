@@ -59,7 +59,5 @@ struct KeyboardSwipeDismiss: UIViewRepresentable {
         // convive con tutti gli altri gesti (scorrimento, mappa, pulsanti) senza bloccarli
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
                                shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool { true }
-
-        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool { keyboardVisible }
     }
 }

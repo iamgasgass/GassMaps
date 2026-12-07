@@ -112,7 +112,7 @@ final class CarCommandList {
         if !overflow.isEmpty {
             let rest = overflow
             let more = CPListItem(text: "Altro", detailText: rest.compactMap { $0.header }.joined(separator: ", "),
-                                  image: symbol("ellipsis"))
+                                  image: CarIcons.list("ellipsis"))
             more.accessoryType = .disclosureIndicator
             more.handler = { [weak manager] _, done in
                 done()
@@ -124,13 +124,17 @@ final class CarCommandList {
     }
 
     static func item(_ cmd: CarCommand, manager: CarPlayManager?, owner: CarCommandList?) -> CPListItem {
-        var image: UIImage? = cmd.icon.map { symbol($0) }
-        if cmd.kind == .setting, cmd.checked == true, cmd.icon == nil { image = symbol("checkmark") }
+        // stessa icona dell'app, disegnata in modo che si veda sul fondo degli elenchi di CarPlay
+        var image: UIImage? = cmd.icon.map { CarIcons.list($0) }
+        if cmd.kind == .setting, cmd.checked == true, cmd.icon == nil { image = CarIcons.list("checkmark") }
         let it = CPListItem(text: cmd.title, detailText: cmd.detail, image: image)
         switch cmd.kind {
         case .submenu: it.accessoryType = .disclosureIndicator
         case .setting:
-            if cmd.checked == true && cmd.icon != nil { it.setAccessoryImage(symbol("checkmark")) }
+            // spunta blu come nelle Impostazioni dell'app
+            if cmd.checked == true && cmd.icon != nil {
+                it.setAccessoryImage(CarIcons.button("checkmark", color: UIColor(hex: 0x2F8CFF), size: 18))
+            }
         default: break
         }
         if cmd.kind == .info && cmd.perform == nil {
@@ -152,10 +156,5 @@ final class CarCommandList {
             }
         }
         return it
-    }
-
-    static func symbol(_ name: String, size: CGFloat = 20) -> UIImage {
-        let cfg = UIImage.SymbolConfiguration(pointSize: size, weight: .semibold)
-        return UIImage(systemName: name, withConfiguration: cfg) ?? UIImage()
     }
 }

@@ -5,6 +5,10 @@ import UIKit
 /// il controller della mappa dell'auto (che riceve le stesse azioni di quello del telefono)
 /// e la sua sorgente di posizione filtrata.
 final class CarScreenContext {
+    /// altezza della barra dei pulsanti di CarPlay in cima allo schermo dell'auto:
+    /// l'interfaccia di GassMaps parte sotto, così non si sovrappone ai pulsanti
+    static let barHeight: CGFloat = 62
+
     let map: MapController
     let feed: MapLocationFeed
 

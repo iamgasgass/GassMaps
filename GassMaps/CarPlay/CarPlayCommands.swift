@@ -62,7 +62,7 @@ extension CarPlayManager {
         ]
         let items = chips.map { chip -> CarCommand in
             let active = state.resultsTitle == chip.0 && state.panel == .results
-            return .action(chip.0, chip.1, detail: active ? "Selezionato" : nil) { $0.state.searchCategory(chip.0, fromCar: true) }
+            return .action(chip.0, chip.1, detail: active ? "Selezionato" : nil) { m in m.searchFromCar { $0.state.searchCategory(chip.0, fromCar: true) } }
         }
         return CarCommandSection("Categorie", items)
     }
@@ -99,7 +99,7 @@ extension CarPlayManager {
         }
         return CarCommandSection("In basso", [
             .action("Posizioni salvate", "bookmark.fill") { $0.state.panel = .saved },
-            .action("Fissa la posizione al centro", "mappin.and.ellipse", detail: "Segnaposto blu") {
+            .action("Fissa la posizione al centro", "app:bluepin", detail: "Segnaposto blu") {
                 $0.state.pinCurrentPosition(fromCar: true)
             },
             .action(locTitle, locationIcon) { $0.state.cycleTracking() }
@@ -117,7 +117,7 @@ extension CarPlayManager {
                 $0.showPOIsAtCenter()
             })
             if state.panel != .none {
-                items.append(.action("Fissa un punto al centro", "mappin", detail: "Come tenere premuto sulla mappa") {
+                items.append(.action("Fissa un punto al centro", "app:bluepin", detail: "Come tenere premuto sulla mappa") {
                     $0.state.pinCurrentPosition(fromCar: true)
                 })
             }
@@ -136,7 +136,7 @@ extension CarPlayManager {
         let d = state.placeDetails
         var info: [CarCommand] = []
         let name = place.name.isEmpty ? "Posizione fissata" : place.name
-        info.append(.info(name, "mappin.circle.fill",
+        info.append(.info(name, "app:destination",
                           detail: [d.category, place.address].filter { !$0.isEmpty }.joined(separator: " · ")))
         var times: [String] = []
         if let t = d.carETA { times.append("In auto \(RouteInfo.duration(t))") }
@@ -247,7 +247,7 @@ extension CarPlayManager {
             })
         }
         let dest = state.pinnedPlace.map { $0.name.isEmpty ? "Posizione fissata" : $0.name } ?? "Destinazione"
-        ends.append(.info(dest, "mappin.circle.fill", detail: "Destinazione"))
+        ends.append(.info(dest, "app:destination", detail: "Destinazione"))
         ends.append(CarCommand(title: "Inverti partenza e destinazione", icon: "arrow.up.arrow.down", kind: .setting) {
             $0.state.swapEnds()
         })
@@ -426,7 +426,7 @@ extension CarPlayManager {
     }
 
     /// Foglio "Cerca lungo il percorso"
-    private func showAlongRoute() {
+    func showAlongRoute() {
         let base: [(String, String)] = [
             ("Benzinai", "fuelpump.fill"), ("Ristoranti", "fork.knife"), ("Caffè", "cup.and.saucer.fill"),
             ("Supermercati", "cart.fill"), ("Parcheggi", "parkingsign"), ("Ricarica elettrica", "bolt.car.fill")
@@ -476,18 +476,32 @@ extension CarPlayManager {
             var dist = ""
             if let h = here, let l = item.placemark.location { dist = state.units.short(h.distance(from: l)) }
             let detail = [cat, dist, Place.formatFull(item.placemark)].filter { !$0.isEmpty }.joined(separator: " · ")
-            return .action(item.name ?? "Luogo", "mappin.circle.fill", detail: detail) {
+            // come le righe del pannello Risultati dell'app (senza icona)
+            return .action(item.name ?? "Luogo", nil, detail: detail) {
                 $0.state.pin(Place(mapItem: item), item: item)
             }
         }
         var controls: [CarCommand] = []
         if state.showSearchArea {
-            controls.append(.action("Cerca in questa zona", "arrow.clockwise") { $0.state.searchThisArea(fromCar: true) })
+            controls.append(.action("Cerca in questa zona", "arrow.clockwise") { m in
+                m.searchFromCar { $0.state.searchThisArea(fromCar: true) }
+            })
         }
         controls.append(.action("Chiudi", "xmark") { $0.state.closeResults() })
         if rows.isEmpty { rows = [.info("Nessun risultato", "magnifyingglass")] }
         return [CarCommandSection(nil, controls), CarCommandSection(state.resultsTitle, rows),
                 topBarSection()] + [chipsSection(), sideSection(), mapTouchSection()].compactMap { $0 }
+    }
+
+    /// Elenco di CarPlay dei risultati mostrati nel pannello Risultati: si scorre e si tocca
+    /// (in auto il pannello dell'app non riceve tocchi)
+    func showResultsList() {
+        pushCommands(title: state.resultsTitle.isEmpty ? "Risultati" : state.resultsTitle) { [weak self] in
+            guard let self = self else { return [] }
+            let all = self.resultsSections()
+            // prima i risultati, poi Cerca in questa zona / Chiudi
+            return all.count > 1 ? [all[1], all[0]] : all
+        }
     }
 
     // MARK: - Posizioni salvate
@@ -526,7 +540,7 @@ extension CarPlayManager {
             guard let self = self else { return [] }
             let places = filter.map { f in self.state.saved.filter { $0.list == f.rawValue } } ?? self.state.saved
             let open = places.map { place -> CarCommand in
-                CarCommand.action(place.name.isEmpty ? "Posizione" : place.name, "mappin.circle.fill",
+                CarCommand.action(place.name.isEmpty ? "Posizione" : place.name, "app:destination",
                                   detail: place.note ?? place.address) { $0.state.pin(place) }
             }
             let delete = places.map { place -> CarCommand in
@@ -572,7 +586,7 @@ extension CarPlayManager {
         let nearby: [CarCommand] = [("Ristoranti", "fork.knife"), ("Caffè", "cup.and.saucer.fill"),
                                     (electric ? "Ricarica elettrica" : "Benzina", electric ? "bolt.car.fill" : "fuelpump.fill"),
                                     ("Supermercati", "cart.fill"), ("Farmacie", "pills.fill"), ("Bancomat", "creditcard.fill")]
-            .map { item -> CarCommand in .action(item.0, item.1) { $0.state.searchCategory(item.0, fromCar: true) } }
+            .map { item -> CarCommand in .action(item.0, item.1) { m in m.searchFromCar { $0.state.searchCategory(item.0, fromCar: true) } } }
         return [CarCommandSection("La tua posizione", head + actions),
                 CarCommandSection("Nelle vicinanze", nearby),
                 CarCommandSection(nil, [.action("Chiudi", "xmark") { $0.state.dismissPanel() }]),

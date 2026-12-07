@@ -35,7 +35,7 @@ extension CarPlayManager {
     private func searchSections() -> [CarCommandSection] {
         let purpose = state.searchPurpose
         var field: [CarCommand] = [
-            .submenu(purpose == .origin ? "Partenza" : (purpose == .stop ? "Aggiungi tappa" : "Cerca"), "keyboard",
+            .submenu(purpose == .origin ? "Partenza" : (purpose == .stop ? "Aggiungi tappa" : "Cerca"), "magnifyingglass",
                      detail: "Scrivi un luogo o un indirizzo") { $0.openKeyboard() },
             .submenu("Ricerca vocale", "mic.fill", detail: "Parla, GassMaps cerca") { $0.startVoice() }
         ]
@@ -57,17 +57,17 @@ extension CarPlayManager {
                                                 shortcut("Lavoro", "briefcase.fill", state.work)])]
         if !state.history.isEmpty {
             var history: [CarCommand] = state.history.map { place -> CarCommand in
-                .action(place.name.isEmpty ? "Posizione" : place.name, "clock.arrow.circlepath", detail: place.address) { m in
+                .action(place.name.isEmpty ? "Posizione" : place.name, "app:result", detail: place.address) { m in
                     m.state.addToHistory(place)
                     m.state.choose(place)
                 }
             }
-            history.append(CarCommand(title: "Cancella cronologia", icon: "trash", kind: .setting) { $0.state.history = [] })
+            history.append(CarCommand(title: "Cancella", detail: "Cancella la cronologia", kind: .setting) { $0.state.history = [] })
             sections.append(CarCommandSection("Cronologia", history))
         }
         if purpose == .destination {
             sections.append(CarCommandSection("Trova nelle vicinanze", SearchService.nearbyCategories.map { category -> CarCommand in
-                .action(category, "magnifyingglass") { $0.state.searchCategory(category, fromCar: true) }
+                .action(category, "magnifyingglass") { m in m.searchFromCar { $0.state.searchCategory(category, fromCar: true) } }
             }))
         }
         return sections
@@ -84,7 +84,8 @@ extension CarPlayManager {
         guard let handler = searchHandler else { return }
         searchHandler = nil
         let items: [CPListItem] = search.completions.prefix(CarCommandList.limit).map { c in
-            let it = CPListItem(text: c.title, detailText: c.subtitle)
+            // righe come quelle della ricerca dell'app (goccia blu)
+            let it = CPListItem(text: c.title, detailText: c.subtitle, image: CarIcons.list("app:result"))
             it.userInfo = c
             return it
         }
@@ -102,6 +103,7 @@ extension CarPlayManager {
             } else if items.count == 1, let item = items.first {
                 self.state.select(mapItem: item)
             } else if !items.isEmpty {
+                self.pendingCarResults = true       // elenco dei risultati da scorrere e toccare
                 self.state.showResults(items, title: q)
             } else {
                 self.alert("Nessun risultato per \"\(q)\"")
@@ -116,7 +118,7 @@ extension CarPlayManager {
     func startVoice() {
         guard let ic = interface else { return }
         let listening = CPVoiceControlState(identifier: "listening", titleVariants: ["Ti ascolto…"],
-                                            image: symbol("mic.fill", size: 60), repeats: true)
+                                            image: CarIcons.button("mic.fill", color: UIColor(hex: 0x2F8CFF), size: 60), repeats: true)
         let t = CPVoiceControlTemplate(voiceControlStates: [listening])
         voiceTemplate = t
         ic.presentTemplate(t, animated: true) { [weak self] _, _ in
@@ -505,6 +507,7 @@ extension CarPlayManager: CPSearchTemplateDelegate {
             completionHandler()
             guard let self = self else { return }
             if isQuery && items.count > 1 && self.state.searchPurpose == .destination {
+                self.pendingCarResults = true       // elenco dei risultati da scorrere e toccare
                 self.state.showResults(items, title: completion.title)
             } else if let item = items.first {
                 self.state.select(mapItem: item)

@@ -51,6 +51,9 @@ final class CarPlayManager: NSObject {
     var textInput: CarTextInput?
     /// in attesa dei percorsi alternativi chiesti dall'auto
     var wantsAlternativesList = false
+    /// ricerca avviata dall'auto: quando arrivano i risultati si apre il loro elenco di CarPlay
+    /// (il pannello Risultati dell'app in auto non si può scorrere né toccare)
+    var pendingCarResults = false
     var alongRouteSink: AnyCancellable?
 
     private override init() {
@@ -75,9 +78,9 @@ final class CarPlayManager: NSObject {
         interfaceController.prefersDarkUserInterfaceStyle = true
         let t = CPMapTemplate()
         t.mapDelegate = self
-        // barre e pulsanti di CarPlay compaiono al tocco e poi si nascondono: resta l'interfaccia di GassMaps
-        t.automaticallyHidesNavigationBar = true
-        t.hidesButtonsWithNavigationBar = true
+        // i pulsanti di CarPlay sono i pulsanti dell'app: restano sempre visibili, come sul telefono
+        t.automaticallyHidesNavigationBar = false
+        t.hidesButtonsWithNavigationBar = false
         mapTemplate = t
         refreshButtons()
         interfaceController.setRootTemplate(t, animated: false, completion: nil)
@@ -157,6 +160,8 @@ final class CarPlayManager: NSObject {
         state.$measuring.receive(on: main).sink { [weak self] _ in self?.refreshButtons() }.store(in: &cancellables)
         state.$voiceMuted.receive(on: main).sink { [weak self] _ in self?.refreshButtons() }.store(in: &cancellables)
         state.$tracking.receive(on: main).sink { [weak self] _ in self?.refreshButtons() }.store(in: &cancellables)
+        state.$showSearchArea.receive(on: main).sink { [weak self] _ in self?.refreshButtons() }.store(in: &cancellables)
+        state.location.$authorization.receive(on: main).sink { [weak self] _ in self?.refreshButtons() }.store(in: &cancellables)
         state.$navAlternatives.receive(on: main).sink { [weak self] _ in self?.alternativesChanged() }.store(in: &cancellables)
         state.$routes.receive(on: main).sink { [weak self] _ in self?.syncSecondaryMaps() }.store(in: &cancellables)
         state.$progress.receive(on: main).sink { [weak self] _ in self?.updateSecondaryProgress() }.store(in: &cancellables)
@@ -171,6 +176,7 @@ final class CarPlayManager: NSObject {
         state.$routeError.receive(on: main)
             .sink { [weak self] err in
                 guard let self = self, let err = err, self.interface != nil else { return }
+                self.pendingCarResults = false
                 self.alert(err) { $0.state.routeError = nil }
             }.store(in: &cancellables)
         // elenchi aperti sempre allineati a quello che mostra l'app
@@ -182,7 +188,10 @@ final class CarPlayManager: NSObject {
         state.$placeDetails.receive(on: main).sink { _ in refresh() }.store(in: &cancellables)
         state.$pinnedPlace.receive(on: main).sink { _ in refresh() }.store(in: &cancellables)
         state.$saved.receive(on: main).sink { _ in refresh() }.store(in: &cancellables)
-        state.$searchResults.receive(on: main).sink { _ in refresh() }.store(in: &cancellables)
+        state.$searchResults.receive(on: main).sink { [weak self] _ in
+            refresh()
+            self?.resultsArrived()
+        }.store(in: &cancellables)
         state.$showSearchArea.receive(on: main).sink { _ in refresh() }.store(in: &cancellables)
         state.$travelMode.receive(on: main).sink { _ in refresh() }.store(in: &cancellables)
         state.$stop.receive(on: main).sink { _ in refresh() }.store(in: &cancellables)
@@ -206,6 +215,20 @@ final class CarPlayManager: NSObject {
         scheduleListRefresh()
         // la guida è partita (dal telefono o dall'auto): via gli elenchi aperti, si vede la guida
         if state.panel == .navigating { backToMap() }
+    }
+
+    // MARK: - Risultati navigabili
+
+    /// Esegue una ricerca chiesta dall'auto: all'arrivo dei risultati si apre il loro elenco di CarPlay
+    func searchFromCar(_ run: (CarPlayManager) -> Void) {
+        pendingCarResults = true
+        run(self)
+    }
+
+    private func resultsArrived() {
+        guard pendingCarResults, state.panel == .results, !state.searchResults.isEmpty else { return }
+        pendingCarResults = false
+        showResultsList()
     }
 
     // MARK: - Elenchi di comandi
@@ -248,36 +271,52 @@ final class CarPlayManager: NSObject {
         CPBarButton(title: title) { [weak self] _ in if let self = self { action(self) } }
     }
 
+    /// pulsante della barra con la stessa icona del pulsante dell'app (CarPlay lo disegna in vetro)
     private func bar(icon: String, _ action: @escaping (CarPlayManager) -> Void) -> CPBarButton {
-        CPBarButton(image: symbol(icon)) { [weak self] _ in if let self = self { action(self) } }
+        CPBarButton(image: CarIcons.button(icon)) { [weak self] _ in if let self = self { action(self) } }
     }
 
-    private func mapButton(_ icon: String, _ action: @escaping (CarPlayManager) -> Void) -> CPMapButton {
+    /// pulsante sulla mappa con la stessa icona (e lo stesso colore) del pulsante dell'app
+    private func mapButton(_ icon: String, color: UIColor? = nil,
+                           _ action: @escaping (CarPlayManager) -> Void) -> CPMapButton {
         let b = CPMapButton { [weak self] _ in if let self = self { action(self) } }
-        b.image = symbol(icon)
+        b.image = CarIcons.button(icon, color: color)
         return b
     }
 
-    /// "•••": tutti i pulsanti della schermata visibile
-    private var moreButton: CPBarButton { bar(icon: "ellipsis.circle") { $0.showScreenCommands() } }
+    /// "•••": tutti gli altri pulsanti, menu e fogli della schermata visibile
+    private var moreButton: CPBarButton { bar(icon: "ellipsis") { $0.showScreenCommands() } }
 
+    /// Pulsanti di CarPlay = pulsanti dell'app della schermata visibile, con le stesse icone e funzioni.
+    /// Sullo schermo dell'auto l'app non disegna questi pulsanti (MainMapScreen, NavigationPanel, MeasureBar):
+    /// c'è un solo pulsante per funzione e niente si sovrappone.
     func refreshButtons() {
         guard let t = mapTemplate else { return }
         var leading: [CPBarButton] = []
         var trailing: [CPBarButton] = []
+        let pan = mapButton(panning ? "xmark" : "arrow.up.and.down.and.arrow.left.and.right") { $0.togglePanning() }
+        var mapButtons: [CPMapButton] = [pan]
 
         if state.measuring {
-            // barra "Misura distanza": chiudi, annulla, aggiungi punto
+            // barra "Misura distanza": chiudi (xmark), Annulla, Aggiungi punto
             leading = [bar(icon: "xmark") { $0.state.stopMeasuring() },
                        bar("Annulla") { $0.state.undoMeasurePoint() }]
-            trailing = [bar("Aggiungi punto") { $0.state.addMeasurePoint(fromCar: true) }, moreButton]
+            trailing = [bar("Aggiungi punto") { $0.state.addMeasurePoint(fromCar: true) }]
         } else {
             switch state.panel {
             case .navigating:
-                // pulsanti laterali della guida (voce, vista dall'alto) e pannello (••• e Termina percorso)
-                leading = [bar(icon: state.voiceMuted ? "speaker.slash.fill" : "speaker.wave.2.fill") { $0.state.voiceMuted.toggle() },
-                           bar(icon: "map.fill") { $0.state.showRouteOverview() }]
-                trailing = [moreButton, bar("Termina") { $0.state.endNavigation() }]
+                // pannello di guida: cerca lungo il percorso, condividi l'orario di arrivo, passaggi, Termina percorso
+                leading = [bar(icon: "magnifyingglass") { $0.showAlongRoute() },
+                           bar(icon: "square.and.arrow.up") { $0.shareOnPhone([$0.state.shareETAText]) }]
+                trailing = [bar(icon: "list.bullet") { $0.showSteps() },
+                            bar("Termina") { $0.state.endNavigation() }]
+                // colonna dei pulsanti di guida: voce, vista dall'alto, percorsi alternativi, bussola/riposiziona
+                mapButtons = [
+                    mapButton(state.voiceMuted ? "speaker.slash.fill" : "speaker.wave.2.fill") { $0.state.voiceMuted.toggle() },
+                    mapButton("map.fill") { $0.state.showRouteOverview() },
+                    mapButton("arrow.triangle.branch") { $0.requestAlternatives() },
+                    mapButton(locationIcon) { $0.state.cycleTracking() }
+                ]
             case .directions:
                 leading = [bar(icon: "xmark") { $0.state.dismissPanel() }, moreButton]
                 trailing = [bar("Avvia") { $0.state.startNavigation() }]
@@ -287,37 +326,46 @@ final class CarPlayManager: NSObject {
                             bar("Avvia") { $0.state.startDirectly() }]
             case .results:
                 leading = [bar(icon: "xmark") { $0.state.closeResults() }, moreButton]
+                // "Cerca in questa zona" compare come sul telefono quando sposti la mappa
                 trailing = [bar(icon: "magnifyingglass") { $0.openSearch(purpose: .destination) },
-                            bar(icon: "gearshape.fill") { $0.showSettings() }]
-            case .saved:
-                leading = [bar(icon: "xmark") { $0.state.panel = .none }, moreButton]
-                trailing = [bar(icon: "magnifyingglass") { $0.openSearch(purpose: .destination) },
-                            bar(icon: "gearshape.fill") { $0.showSettings() }]
-            case .myLocation:
+                            state.showSearchArea
+                                ? bar("Cerca in questa zona") { $0.searchFromCar { $0.state.searchThisArea(fromCar: true) } }
+                                : bar(icon: "gearshape.fill") { $0.showSettings() }]
+            case .saved, .myLocation:
                 leading = [bar(icon: "xmark") { $0.state.dismissPanel() }, moreButton]
                 trailing = [bar(icon: "magnifyingglass") { $0.openSearch(purpose: .destination) },
                             bar(icon: "gearshape.fill") { $0.showSettings() }]
             case .none:
-                // barra in alto del telefono: globo (selezione mappa), Cerca, Impostazioni
+                // barra in alto dell'app: globo (selezione mappa), ricerca, impostazioni (+ ••• per il resto)
                 leading = [bar(icon: "globe.europe.africa.fill") { $0.showThemes() }, moreButton]
                 trailing = [bar(icon: "magnifyingglass") { $0.openSearch(purpose: .destination) },
                             bar(icon: "gearshape.fill") { $0.showSettings() }]
+                // i tre pulsanti in basso dell'app: posizioni salvate, segnaposto blu, posizione
+                let following = state.tracking != .none && !locationDenied
+                mapButtons = [
+                    // Posizioni salvate: il pannello sulla mappa + il suo elenco di CarPlay da scorrere e toccare
+                    mapButton("bookmark.fill") { m in
+                        m.state.panel = .saved
+                        m.showScreenCommands()
+                    },
+                    mapButton("app:bluepin") { $0.state.pinCurrentPosition(fromCar: true) },
+                    mapButton(locationIcon, color: following ? UIColor(hex: 0x2F8CFF) : nil) { $0.state.cycleTracking() },
+                    pan
+                ]
             }
         }
         t.leadingNavigationBarButtons = leading
         t.trailingNavigationBarButtons = trailing
-
-        // pulsante posizione/bussola del telefono, sposta, zoom
-        t.mapButtons = [mapButton(locationIcon) { $0.state.cycleTracking() },
-                        mapButton(panning ? "xmark" : "arrow.up.and.down.and.arrow.left.and.right") { $0.togglePanning() },
-                        mapButton("plus") { $0.zoomCar(by: 1) },
-                        mapButton("minus") { $0.zoomCar(by: -1) }]
+        t.mapButtons = mapButtons
     }
 
-    /// stessa icona del pulsante posizione del telefono (in basso, o nella colonna di guida)
+    private var locationDenied: Bool {
+        state.location.authorization == .denied || state.location.authorization == .restricted
+    }
+
+    /// stessa icona del pulsante posizione dell'app (in basso, o nella colonna di guida)
     var locationIcon: String {
-        let denied = state.location.authorization == .denied || state.location.authorization == .restricted
-        if denied { return "location.slash" }
+        if locationDenied { return "location.slash" }
         if state.panel == .navigating { return state.tracking == .heading ? "safari.fill" : "location.north.line.fill" }
         switch state.tracking {
         case .none: return "location"

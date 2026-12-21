@@ -475,7 +475,7 @@ enum MapIcons {
                 t.close()
                 path.append(t)
                 // contorno pieno sotto (anche attorno alla codina), poi il riempimento
-                border.setStroke(); path.lineWidth = lw * 2; path.lineJoin = .round; path.stroke()
+                border.setStroke(); path.lineWidth = lw * 2; path.lineJoinStyle = .round; path.stroke()
                 fill.setFill(); path.fill()
                 let s = base.size
                 base.withTintColor(color, renderingMode: .alwaysOriginal)
@@ -494,7 +494,7 @@ enum MapIcons {
                 path.addArc(withCenter: center, radius: r, startAngle: .pi * 0.62, endAngle: .pi * 0.38, clockwise: true)
                 path.addLine(to: CGPoint(x: center.x, y: lw + d + tip))
                 path.close()
-                ring.setStroke(); path.lineWidth = lw * 2; path.lineJoin = .round; path.stroke()
+                ring.setStroke(); path.lineWidth = lw * 2; path.lineJoinStyle = .round; path.stroke()
                 fill.setFill(); path.fill()
                 let s = base.size
                 base.withTintColor(color, renderingMode: .alwaysOriginal)

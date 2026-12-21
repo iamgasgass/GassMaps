@@ -6,22 +6,25 @@ import MapLibre
 import Combine
 import StoreKit
 
-/// CarPlay di GassMaps = la schermata principale dell'app in orizzontale, identica al telefono e sincronizzata con esso
-/// (CarLandscapeScreen). Apple non consegna i tocchi alle viste disegnate dall'app sullo schermo dell'auto
-/// ("CarPlay doesn't deliver tap or drag events to the view controller you associate with a CPWindow object"),
-/// quindi ogni pulsante dell'app è riportato nei pulsanti e negli elenchi di CarPlay con lo stesso nome,
-/// la stessa icona e la stessa funzione, schermata per schermata (CarPlayCommands.swift):
+/// CarPlay di GassMaps = la schermata principale dell'app in orizzontale, sincronizzata col telefono (CarLandscapeScreen).
+/// Apple non consegna i tocchi alle viste disegnate dall'app sullo schermo dell'auto
+/// ("CarPlay doesn't deliver tap or drag events to the view controller you associate with a CPWindow object"):
+/// i pulsanti toccabili sono quelli che disegna CarPlay, in Liquid Glass, come nelle app musicali.
+/// Per questo in auto ogni pulsante dell'app è un pulsante Liquid Glass di CarPlay, con lo stesso nome,
+/// la stessa icona e la stessa funzione, sempre visibile e toccabile:
 /// - in alto, i pulsanti principali della schermata visibile (come la barra e i pulsanti del telefono);
-/// - "•••" apre tutti gli altri pulsanti, menu, fogli e pagine di quella schermata;
-/// - a destra: posizione/bussola, sposta, zoom; sulla mappa: trascina e pizzica.
-/// Le barre di CarPlay si nascondono da sole e resta l'interfaccia di GassMaps.
+/// - a destra, sulla mappa, i pulsanti rotondi dell'app (in basso o nella colonna di guida) e Sposta;
+/// - iOS 27+: il pannello della schermata (scheda del luogo, indicazioni, guida, risultati, posizioni salvate,
+///   la tua posizione, misura) è un pannello Liquid Glass di CarPlay con righe e pulsanti toccabili (CarPlayPanels.swift);
+/// - "•••" apre tutti gli altri pulsanti, menu, fogli e pagine di quella schermata (CarPlayCommands.swift).
+/// L'app non disegna in auto i pulsanti che non potrebbero ricevere tocchi: ogni pulsante visibile risponde.
 @MainActor
 final class CarPlayManager: NSObject {
     static let shared = CarPlayManager()
 
     let state = AppState.shared
     var interface: CPInterfaceController?
-    private var mapTemplate: CPMapTemplate?
+    private(set) var mapTemplate: CPMapTemplate?
     private(set) var carScreen: CarScreenContext?
     private var cancellables = Set<AnyCancellable>()
     private var panning = false
@@ -57,6 +60,14 @@ final class CarPlayManager: NSObject {
     /// suggerimento in apertura (evita di aprirlo due volte: tocco sulla riga + delegato della ricerca)
     var openingCompletion: MKLocalSearchCompletion?
     var alongRouteSink: AnyCancellable?
+    // pannello Liquid Glass di CarPlay (iOS 27+, CarPlayPanels.swift); AnyObject perché CPMapPanel esiste solo da iOS 27
+    var mapPanelBox: AnyObject?
+    var mapPanelDelegateBox: AnyObject?
+    var mapPanelKey: String?
+    var panelRefreshScheduled = false
+    var lastPanelEstimatesUpdate = Date.distantPast
+    /// CarPlay ha rifiutato un pannello: da qui in poi si usano il pannello dell'app e "•••"
+    var mapPanelsFailed = false
 
     private override init() {
         super.init()
@@ -80,10 +91,9 @@ final class CarPlayManager: NSObject {
         interfaceController.prefersDarkUserInterfaceStyle = true
         let t = CPMapTemplate()
         t.mapDelegate = self
-        // barre e pulsanti di CarPlay compaiono al tocco e poi si nascondono: restano visibili
-        // i pulsanti Liquid Glass dell'app (barra in alto, pulsanti in basso, guida), come sul telefono
-        t.automaticallyHidesNavigationBar = true
-        t.hidesButtonsWithNavigationBar = true
+        // pulsanti Liquid Glass di CarPlay (= pulsanti dell'app) sempre visibili e toccabili, come nelle app musicali
+        t.automaticallyHidesNavigationBar = false
+        t.hidesButtonsWithNavigationBar = false
         mapTemplate = t
         refreshButtons()
         interfaceController.setRootTemplate(t, animated: false, completion: nil)
@@ -114,6 +124,10 @@ final class CarPlayManager: NSObject {
         lists = []
         dragStart = nil
         zoomStart = nil
+        mapPanelBox = nil
+        mapPanelDelegateBox = nil
+        mapPanelKey = nil
+        mapPanelsFailed = false
         mapTemplate = nil
         interface = nil
         afterScreenChange()
@@ -160,14 +174,20 @@ final class CarPlayManager: NSObject {
         // receive(on:) → si legge lo stato dopo che è stato aggiornato (@Published avvisa prima)
         let main = DispatchQueue.main
         state.$panel.receive(on: main).sink { [weak self] _ in self?.panelChanged() }.store(in: &cancellables)
-        state.$measuring.receive(on: main).sink { [weak self] _ in self?.refreshButtons() }.store(in: &cancellables)
+        state.$measuring.receive(on: main).sink { [weak self] _ in
+            self?.refreshButtons()
+            self?.schedulePanelRefresh()
+        }.store(in: &cancellables)
         state.$voiceMuted.receive(on: main).sink { [weak self] _ in self?.refreshButtons() }.store(in: &cancellables)
         state.$tracking.receive(on: main).sink { [weak self] _ in self?.refreshButtons() }.store(in: &cancellables)
         state.$showSearchArea.receive(on: main).sink { [weak self] _ in self?.refreshButtons() }.store(in: &cancellables)
         state.location.$authorization.receive(on: main).sink { [weak self] _ in self?.refreshButtons() }.store(in: &cancellables)
         state.$navAlternatives.receive(on: main).sink { [weak self] _ in self?.alternativesChanged() }.store(in: &cancellables)
         state.$routes.receive(on: main).sink { [weak self] _ in self?.syncSecondaryMaps() }.store(in: &cancellables)
-        state.$progress.receive(on: main).sink { [weak self] _ in self?.updateSecondaryProgress() }.store(in: &cancellables)
+        state.$progress.receive(on: main).sink { [weak self] _ in
+            self?.updateSecondaryProgress()
+            self?.updatePanelEstimates()
+        }.store(in: &cancellables)
         state.$themeIndex.receive(on: main)
             .sink { [weak self] _ in
                 guard let self = self else { return }
@@ -213,6 +233,7 @@ final class CarPlayManager: NSObject {
 
     private func panelChanged() {
         refreshButtons()
+        schedulePanelRefresh()
         syncSecondaryMaps()
         refreshDashboardButtons()
         scheduleListRefresh()
@@ -231,7 +252,8 @@ final class CarPlayManager: NSObject {
     private func resultsArrived() {
         guard pendingCarResults, state.panel == .results, !state.searchResults.isEmpty else { return }
         pendingCarResults = false
-        showResultsList()
+        // iOS 27+: i risultati si toccano nel pannello Liquid Glass di CarPlay
+        if !usesMapPanels { showResultsList() }
     }
 
     // MARK: - Elenchi di comandi
@@ -246,6 +268,8 @@ final class CarPlayManager: NSObject {
     }
 
     private func scheduleListRefresh() {
+        // il pannello di CarPlay mostra gli stessi dati degli elenchi: si aggiorna con loro
+        schedulePanelRefresh()
         guard !lists.isEmpty, !listRefreshScheduled else { return }
         listRefreshScheduled = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
@@ -290,15 +314,19 @@ final class CarPlayManager: NSObject {
     /// "•••": tutti gli altri pulsanti, menu e fogli della schermata visibile
     private var moreButton: CPBarButton { bar(icon: "ellipsis") { $0.showScreenCommands() } }
 
-    /// Pulsanti di CarPlay = pulsanti dell'app della schermata visibile, con le stesse icone e funzioni.
-    /// Sullo schermo dell'auto l'app disegna i suoi pulsanti Liquid Glass come sul telefono (MainMapScreen,
-    /// NavigationPanel, MeasureBar); quelli di CarPlay compaiono al tocco, ne eseguono le funzioni e si nascondono.
+    /// Pulsanti di CarPlay = pulsanti dell'app della schermata visibile, con le stesse icone e funzioni,
+    /// disegnati da CarPlay in Liquid Glass, sempre visibili e toccabili. Sullo schermo dell'auto l'app non disegna
+    /// questi pulsanti (MainMapScreen, NavigationPanel, MeasureBar): un solo pulsante per funzione, e risponde al tocco.
     func refreshButtons() {
         guard let t = mapTemplate else { return }
         var leading: [CPBarButton] = []
         var trailing: [CPBarButton] = []
         let pan = mapButton(panning ? "xmark" : "arrow.up.and.down.and.arrow.left.and.right") { $0.togglePanning() }
         var mapButtons: [CPMapButton] = [pan]
+
+        // iOS 27+: Indicazioni e Avvia della scheda del luogo e delle indicazioni stanno nel pannello Liquid Glass
+        // di CarPlay (CarPlayPanels.swift); qui in alto restano gli altri (un solo pulsante per funzione)
+        let inPanel = carScreen?.nativePanel == true
 
         if state.measuring {
             // barra "Misura distanza": chiudi (xmark), Annulla, Aggiungi punto
@@ -322,11 +350,13 @@ final class CarPlayManager: NSObject {
                 ]
             case .directions:
                 leading = [bar(icon: "xmark") { $0.state.dismissPanel() }, moreButton]
-                trailing = [bar("Avvia") { $0.state.startNavigation() }]
+                if !inPanel { trailing = [bar("Avvia") { $0.state.startNavigation() }] }
             case .pinned:
                 leading = [bar(icon: "xmark") { $0.state.dismissPanel() }, moreButton]
-                trailing = [bar("Indicazioni") { $0.state.requestDirections() },
-                            bar("Avvia") { $0.state.startDirectly() }]
+                if !inPanel {
+                    trailing = [bar("Indicazioni") { $0.state.requestDirections() },
+                                bar("Avvia") { $0.state.startDirectly() }]
+                }
             case .results:
                 // a sinistra chiudi e cerca, a destra impostazioni e •••
                 leading = [bar(icon: "xmark") { $0.state.closeResults() },
@@ -352,7 +382,8 @@ final class CarPlayManager: NSObject {
                     // Posizioni salvate: il pannello sulla mappa + il suo elenco di CarPlay da scorrere e toccare
                     mapButton("bookmark.fill") { m in
                         m.state.panel = .saved
-                        m.showScreenCommands()
+                        // iOS 27+: il pannello Posizioni salvate è quello Liquid Glass di CarPlay
+                        if !m.usesMapPanels { m.showScreenCommands() }
                     },
                     mapButton("app:bluepin") { $0.state.pinCurrentPosition(fromCar: true) },
                     mapButton(locationIcon, color: following ? UIColor(hex: 0x2F8CFF) : nil) { $0.state.cycleTracking() },

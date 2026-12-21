@@ -41,7 +41,7 @@ extension CarPlayManager {
     // MARK: - Parti comuni della schermata principale
 
     /// Barra in alto (globo, ricerca, impostazioni): visibile quando non sei in guida né nelle indicazioni
-    private func topBarSection() -> CarCommandSection {
+    func topBarSection() -> CarCommandSection {
         CarCommandSection("Barra in alto", [
             .submenu("Selezione mappa", "globe.europe.africa.fill", detail: state.theme.name) { $0.showThemes() },
             .submenu("Cerca", "magnifyingglass", detail: state.location.placeName) { $0.openSearch(purpose: .destination) },
@@ -50,7 +50,7 @@ extension CarPlayManager {
     }
 
     /// Chip delle categorie sotto la barra (con auto elettrica "Benzina" diventa "Ricarica elettrica")
-    private func chipsSection() -> CarCommandSection? {
+    func chipsSection() -> CarCommandSection? {
         guard (state.panel == .none || state.panel == .results) && !state.measuring else { return nil }
         let electric = Prefs.isElectric
         let chips: [(String, String)] = [
@@ -68,7 +68,7 @@ extension CarPlayManager {
     }
 
     /// Pulsanti sul lato destro: Livelli e bussola
-    private func sideSection() -> CarCommandSection? {
+    func sideSection() -> CarCommandSection? {
         var items: [CarCommand] = []
         if (state.panel == .none || state.panel == .results) && !state.measuring {
             items.append(.submenu("Livelli", "square.3.layers.3d") { $0.showLayers() })
@@ -89,7 +89,7 @@ extension CarPlayManager {
     }
 
     /// I tre pulsanti in basso: Posizioni salvate, segnaposto al centro, posizione
-    private func bottomSection() -> CarCommandSection? {
+    func bottomSection() -> CarCommandSection? {
         guard state.panel == .none && !state.measuring else { return nil }
         let locTitle: String
         switch state.tracking {
@@ -107,7 +107,7 @@ extension CarPlayManager {
     }
 
     /// Ciò che sul telefono si fa toccando la mappa
-    private func mapTouchSection() -> CarCommandSection? {
+    func mapTouchSection() -> CarCommandSection? {
         var items: [CarCommand] = []
         if state.panel == .none || state.panel == .saved || state.panel == .myLocation {
             items.append(.action("La tua posizione", "location.fill", detail: "Come toccare la freccia") { $0.state.openMyLocation() })
@@ -125,13 +125,13 @@ extension CarPlayManager {
         return items.isEmpty ? nil : CarCommandSection("Sulla mappa", items)
     }
 
-    private func mainSections() -> [CarCommandSection] {
+    func mainSections() -> [CarCommandSection] {
         [topBarSection(), chipsSection(), sideSection(), bottomSection(), mapTouchSection()].compactMap { $0 }
     }
 
     // MARK: - Scheda del luogo
 
-    private func pinnedSections() -> [CarCommandSection] {
+    func pinnedSections() -> [CarCommandSection] {
         guard let place = state.pinnedPlace else { return mainSections() }
         let d = state.placeDetails
         var info: [CarCommand] = []
@@ -232,7 +232,7 @@ extension CarPlayManager {
 
     // MARK: - Indicazioni
 
-    private func directionsSections() -> [CarCommandSection] {
+    func directionsSections() -> [CarCommandSection] {
         var ends: [CarCommand] = []
         let originName = state.origin?.name.isEmpty == false ? state.origin!.name
             : (state.origin == nil ? "La tua posizione" : "Partenza")
@@ -365,7 +365,7 @@ extension CarPlayManager {
 
     // MARK: - Guida
 
-    private func navigationSections() -> [CarCommandSection] {
+    func navigationSections() -> [CarCommandSection] {
         var side: [CarCommand] = []
         if state.tracking == .none {
             side.append(.action("Riposiziona", "location.north.fill") { $0.state.repositionNavigation() })
@@ -469,7 +469,7 @@ extension CarPlayManager {
 
     // MARK: - Risultati
 
-    private func resultsSections() -> [CarCommandSection] {
+    func resultsSections() -> [CarCommandSection] {
         let here = state.location.location
         var rows: [CarCommand] = state.searchResults.map { item -> CarCommand in
             let cat = PlaceLookup.categoryName(item.pointOfInterestCategory)
@@ -506,7 +506,7 @@ extension CarPlayManager {
 
     // MARK: - Posizioni salvate
 
-    private func savedSections() -> [CarCommandSection] {
+    func savedSections() -> [CarCommandSection] {
         func shortcut(_ title: String, _ icon: String, _ place: Place?) -> CarCommand {
             guard let p = place else { return .info(title, icon, detail: "Da impostare") }
             return .action(title, icon, detail: "Indicazioni") { $0.state.go(to: p) }
@@ -554,7 +554,7 @@ extension CarPlayManager {
 
     // MARK: - La tua posizione
 
-    private func myLocationSections() -> [CarCommandSection] {
+    func myLocationSections() -> [CarCommandSection] {
         var head: [CarCommand] = []
         if let l = state.location.location {
             var detail = String(format: "%.5f, %.5f", l.coordinate.latitude, l.coordinate.longitude)
@@ -603,7 +603,7 @@ extension CarPlayManager {
 
     // MARK: - Misura distanza
 
-    private func measureSections() -> [CarCommandSection] {
+    func measureSections() -> [CarCommandSection] {
         [CarCommandSection("Misura distanza", [
             .info("Distanza totale", "ruler", detail: state.units.short(state.measureDistance)),
             CarCommand(title: "Annulla", icon: "arrow.uturn.backward", kind: .setting) { $0.state.undoMeasurePoint() },

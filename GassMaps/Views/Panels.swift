@@ -497,13 +497,15 @@ struct NavigationPanel: View {
     @EnvironmentObject var state: AppState
     /// in orizzontale i pulsanti stanno sul bordo destro dello schermo (MainMapScreen), come Google Maps
     @Environment(\.isLandscapeLayout) private var landscape
+    /// sullo schermo di CarPlay i pulsanti sono quelli di CarPlay (stesse icone e funzioni): qui solo le informazioni
+    @Environment(\.carScreen) private var car
 
     var body: some View {
         VStack(spacing: 12) {
             HStack(alignment: .bottom) {
                 // "Riposiziona" (come Google Maps): compare quando la mappa non segue più la guida,
                 // ad esempio dopo la vista dall'alto o spostando la mappa con le dita
-                if state.tracking == .none {
+                if state.tracking == .none && car == nil {
                     Button { state.repositionNavigation() } label: {
                         HStack(spacing: 10) {
                             Image(systemName: "location.north.fill").font(.system(size: 17, weight: .bold))
@@ -552,6 +554,7 @@ struct NavigationPanel: View {
                                 .foregroundStyle(Color.white.opacity(0.75))
                         }
                         Spacer()
+                        if car == nil {
                         // cerca lungo il percorso
                         Button { state.showAlongRoute = true } label: {
                             GlassCircle(size: 44) {
@@ -571,12 +574,15 @@ struct NavigationPanel: View {
                             }
                         }
                         .buttonStyle(.plain)
+                        }
                     }
+                    if car == nil {
                     GlassCapsuleButton(title: "Termina percorso", icon: nil, height: 54,
                                        tint: Color(hex: 0xFF3B4E).opacity(0.92), foreground: .white) {
                         state.endNavigation()
                     }
                     .shadow(color: Color(hex: 0xFF2E45).opacity(0.45), radius: 14)
+                    }
                 }
             }
         }

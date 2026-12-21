@@ -256,32 +256,37 @@ Modalità in background usate: `location` (navigazione a schermo spento e CarPla
 
 ## 🚗 CarPlay
 
-**Sullo schermo dell'auto c'è la schermata principale di GassMaps in orizzontale, identica al telefono** (stessa vista
+**Sullo schermo dell'auto c'è la schermata principale di GassMaps in orizzontale, sincronizzata col telefono** (stessa vista
 `MainMapScreen`, con una seconda mappa che riceve le stesse azioni di quella del telefono) e **tutti i pulsanti dell'app,
-con lo stesso nome, la stessa icona e la stessa funzione**.
+con lo stesso nome, la stessa icona e la stessa funzione, in Liquid Glass e toccabili**.
 
 Apple non consegna i tocchi alle viste disegnate dalle app sullo schermo dell'auto: *"CarPlay doesn't deliver tap or drag
 events to the view controller you associate with a CPWindow object. All interactions with your map content occur through
-the CPMapTemplate"* ([CPWindow](https://developer.apple.com/documentation/carplay/cpwindow)). Per questo i pulsanti sono
-riportati nei comandi di CarPlay, schermata per schermata:
+the CPMapTemplate"* ([CPWindow](https://developer.apple.com/documentation/carplay/cpwindow)). I pulsanti che rispondono al
+tocco sono quelli che disegna CarPlay, in Liquid Glass, come nelle app musicali. Per questo in auto **ogni pulsante dell'app
+è un pulsante Liquid Glass di CarPlay, sempre visibile**, e l'app non disegna copie che non risponderebbero:
 
-| Schermata | In alto | "•••" (tutti gli altri pulsanti della schermata) |
-|---|---|---|
-| Mappa | Selezione mappa · Cerca · Impostazioni | chip delle categorie, Livelli, Bussola, Posizioni salvate, segnaposto al centro, posizione, La tua posizione, luoghi al centro |
-| Scheda del luogo | Chiudi · Indicazioni · Avvia | Chiama, Salva, Condividi, Sito web, menu ••• (Casa, Lavoro, parcheggio, elenchi, nota, Misura distanza, copia Plus Code/coordinate/indirizzo) |
-| Indicazioni | Chiudi · Avvia | partenza, tappa, inverti, orario, Auto/A piedi/Mezzi, percorsi, evita pedaggi/autostrade, Passaggi, Linee e orari |
-| Guida | Voce · Vista dall'alto · Termina | Riposiziona, percorsi alternativi, bussola, Cerca lungo il percorso, Condividi orario di arrivo, Passaggi |
-| Risultati | Chiudi · Cerca · Impostazioni | risultati, Cerca in questa zona, categorie |
-| Posizioni salvate / La tua posizione | Chiudi · Cerca · Impostazioni | Casa, Lavoro, parcheggio, elenchi, elimina · Salva parcheggio, Condividi, Calibra, Salva, Nelle vicinanze |
-| Misura distanza | Chiudi · Annulla · Aggiungi punto | distanza totale |
+| Schermata | In alto | Sulla mappa (a destra) | Pannello (iOS 27+) |
+|---|---|---|---|
+| Mappa | Selezione mappa · Cerca · Impostazioni · ••• | Posizioni salvate · segnaposto blu · posizione · Sposta | — |
+| Scheda del luogo | Chiudi · ••• (· Indicazioni · Avvia fino a iOS 26) | Sposta | nome, indirizzo, tempi · Indicazioni, Avvia, Chiama, Salva, Condividi… · menu ••• |
+| Indicazioni | Chiudi · ••• (· Avvia fino a iOS 26) | Sposta | percorsi, Auto/A piedi/Mezzi, partenza/tappa/destinazione, orario, opzioni · **Avvia** con tempo e distanza |
+| Guida | Cerca lungo il percorso · Condividi · Passaggi · Termina | voce · vista dall'alto · percorsi alternativi · bussola/riposiziona | — |
+| Risultati | Chiudi · Cerca · Cerca in questa zona/Impostazioni · ••• | Sposta | i risultati, da toccare |
+| Posizioni salvate | Chiudi · Cerca · Impostazioni · ••• | Sposta | Casa, Lavoro, parcheggio · elenchi |
+| La tua posizione | Chiudi · Cerca · Impostazioni · ••• | Sposta | posizione · Salva parcheggio, Condividi, Calibra, Salva · nelle vicinanze |
+| Misura distanza | Chiudi · Annulla · Aggiungi punto | Sposta | — |
+
+Da **iOS 27** il pannello della schermata (scheda del luogo, indicazioni, risultati, posizioni salvate, la tua posizione)
+è un **pannello Liquid Glass di CarPlay** (`CPMapPanel`) con righe e pulsanti rotondi toccabili, al posto di quello dell'app.
+Fino a iOS 26 resta il pannello dell'app (solo da guardare) e i suoi pulsanti sono in alto e in **"•••"**, che in ogni
+schermata apre tutti gli altri pulsanti, menu e fogli.
 
 **Cerca** ha le stesse sezioni del telefono (tastiera con i suggerimenti, ricerca vocale, Casa/Lavoro, Cronologia,
 Trova nelle vicinanze; scelta di partenza e tappa). **Impostazioni** ha tutte le pagine e le righe del telefono.
 Ciò che sul telefono si fa toccando la mappa (un'icona, la freccia, un percorso alternativo, pressione prolungata) si fa
 sul centro della mappa dell'auto, che si sposta con le frecce di CarPlay o col dito. Condividi e Valuta l'app si aprono
-sull'iPhone, perché il foglio di condivisione esiste solo lì. A destra: posizione/bussola, sposta, zoom.
-Le barre di CarPlay compaiono al tocco e si nascondono da sole: resta l'interfaccia di GassMaps con i suoi pulsanti
-**Liquid Glass** (barra in alto, pulsanti in basso, colonna e pannello di guida, barra della misura), come sul telefono.
+sull'iPhone, perché il foglio di condivisione esiste solo lì.
 
 Anche: mappa nel widget della **Dashboard** di CarPlay (con scorciatoie Casa/Lavoro) e nel **quadro strumenti**.
 Con CarPlay collegato la posizione continua ad aggiornarsi anche a telefono bloccato e la mappa continua a essere disegnata.

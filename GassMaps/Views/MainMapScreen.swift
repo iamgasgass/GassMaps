@@ -7,6 +7,8 @@ struct MainMapScreen: View {
     @AppStorage(Prefs.showCompass) private var showCompass = true
     /// non nil sullo schermo di CarPlay: stessa interfaccia orizzontale, con la mappa dell'auto
     @Environment(\.carScreen) private var car
+    /// sullo schermo di CarPlay (iOS 27+): il pannello della schermata è il pannello Liquid Glass di CarPlay, toccabile
+    @Environment(\.carNativePanel) private var carNativePanel
 
     var body: some View {
         GeometryReader { geo in
@@ -61,15 +63,18 @@ struct MainMapScreen: View {
                                 .transition(.opacity.combined(with: .move(edge: .top)))
                         } else if state.panel != .directions {
                             VStack(spacing: 10) {
+                                if car == nil {
                                 TopBar()
                                     .frame(width: landscape ? sideW : nil)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                if (state.panel == .none || state.panel == .results) && !state.measuring {
+                                }
+                                // in auto le categorie si toccano da "•••" e da Cerca (CarPlay non tocca le viste dell'app)
+                                if (state.panel == .none || state.panel == .results) && !state.measuring && car == nil {
                                     CategoryChips()
                                         .frame(width: landscape ? sideW : nil)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                 }
-                                if state.showSearchArea && state.panel == .results {
+                                if state.showSearchArea && state.panel == .results && car == nil {
                                     Button { state.searchThisArea() } label: {
                                         Label("Cerca in questa zona", systemImage: "arrow.clockwise")
                                             .font(.system(size: 14, weight: .semibold))
@@ -84,8 +89,8 @@ struct MainMapScreen: View {
                                 HStack(alignment: .top) {
                                     Spacer()
                                     VStack(spacing: 10) {
-                                        // Livelli (come Google Maps)
-                                        if (state.panel == .none || state.panel == .results) && !state.measuring {
+                                        // Livelli (come Google Maps); in auto è nel menu ••• di CarPlay
+                                        if (state.panel == .none || state.panel == .results) && !state.measuring && car == nil {
                                             Button { state.showLayers = true } label: {
                                                 GlassCircle(size: 44) {
                                                     Image(systemName: "square.3.layers.3d")
@@ -102,12 +107,13 @@ struct MainMapScreen: View {
                                     }
                                     .padding(.trailing, 18)
                                 }
-                                .offset(y: landscape ? -(44 + 10 + ((state.panel == .none || state.panel == .results) && !state.measuring ? 46 : 0)) : 0)
+                                // in auto la bussola sta sotto i pulsanti di CarPlay, sul lato destro
+                                .offset(y: car != nil ? 0 : (landscape ? -(44 + 10 + ((state.panel == .none || state.panel == .results) && !state.measuring ? 46 : 0)) : 0))
                             }
                             .transition(.opacity)
                         }
                     }
-                    .padding(.top, 8)
+                    .padding(.top, 8 + carBar(geo))
                     Spacer()
                 }
 
@@ -121,7 +127,7 @@ struct MainMapScreen: View {
                             .padding(.horizontal, 16)
                             .padding(.bottom, max(geo.safeAreaInsets.bottom, 12) + 8)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
-                    } else if state.panel == .none {
+                    } else if state.panel == .none && car == nil {
                         BottomControls()
                             .frame(maxWidth: .infinity, alignment: landscape ? .trailing : .center)
                             .padding(.trailing, landscape ? 18 : 0)
@@ -131,7 +137,7 @@ struct MainMapScreen: View {
                 }
 
                 // navigazione in orizzontale: pulsanti sul bordo destro, in basso, come Google Maps
-                if landscape && state.panel == .navigating {
+                if landscape && state.panel == .navigating && car == nil {
                     VStack {
                         Spacer()
                         NavigationSideButtons()
@@ -155,14 +161,17 @@ struct MainMapScreen: View {
                     Spacer()
                     if landscape {
                         // se il pannello è più alto dello schermo diventa scorrevole
-                        ViewThatFits(in: .vertical) {
-                            panel
-                            ScrollView(.vertical, showsIndicators: false) { panel }
-                                .defaultScrollAnchor(.bottom)
+                        // in auto con iOS 27 il pannello è quello di CarPlay (CarPlayPanels.swift), toccabile
+                        if !carNativePanel {
+                            ViewThatFits(in: .vertical) {
+                                panel
+                                ScrollView(.vertical, showsIndicators: false) { panel }
+                                    .defaultScrollAnchor(.bottom)
+                            }
+                            .frame(width: sideW)
+                            .frame(maxHeight: geo.size.height + geo.safeAreaInsets.bottom - 4 - carBar(geo), alignment: .bottom)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .frame(width: sideW)
-                        .frame(maxHeight: geo.size.height + geo.safeAreaInsets.bottom - 4, alignment: .bottom)
-                        .frame(maxWidth: .infinity, alignment: .leading)
                     } else {
                         panel
                     }
@@ -204,6 +213,13 @@ struct MainMapScreen: View {
         } message: {
             Text(state.routeError ?? "")
         }
+    }
+
+    /// Altezza della barra dei pulsanti di CarPlay in cima allo schermo dell'auto (0 sul telefono):
+    /// i contenuti di GassMaps partono sotto, così pulsanti di CarPlay e interfaccia non si sovrappongono
+    private func carBar(_ geo: GeometryProxy) -> CGFloat {
+        guard car != nil else { return 0 }
+        return max(0, CarScreenContext.barHeight - geo.safeAreaInsets.top)
     }
 
     @ViewBuilder
@@ -524,6 +540,8 @@ struct MeasureCrosshair: View {
 
 struct MeasureBar: View {
     @EnvironmentObject var state: AppState
+    /// in auto chiudi / annulla / aggiungi punto sono i pulsanti di CarPlay
+    @Environment(\.carScreen) private var car
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -535,18 +553,22 @@ struct MeasureBar: View {
                         .contentTransition(.numericText())
                 }
                 Spacer()
+                if car == nil {
                 Button { state.stopMeasuring() } label: {
                     GlassCircle(size: 40) {
                         Image(systemName: "xmark").font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
                     }
                 }
                 .buttonStyle(.plain)
+                }
             }
+            if car == nil {
             HStack(spacing: 10) {
                 ActionChip(title: "Annulla", icon: "arrow.uturn.backward") { state.undoMeasurePoint() }
                 ActionChip(title: "Aggiungi punto", icon: "plus", prominent: true, accent: Color(hex: 0x2F8CFF)) {
                     state.addMeasurePoint()
                 }
+            }
             }
             Text("Sposta la mappa per posizionare il mirino sul punto successivo.")
                 .font(.system(size: 12)).foregroundStyle(Color.white.opacity(0.5))

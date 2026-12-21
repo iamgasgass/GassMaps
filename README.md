@@ -280,7 +280,8 @@ Trova nelle vicinanze; scelta di partenza e tappa). **Impostazioni** ha tutte le
 Ciò che sul telefono si fa toccando la mappa (un'icona, la freccia, un percorso alternativo, pressione prolungata) si fa
 sul centro della mappa dell'auto, che si sposta con le frecce di CarPlay o col dito. Condividi e Valuta l'app si aprono
 sull'iPhone, perché il foglio di condivisione esiste solo lì. A destra: posizione/bussola, sposta, zoom.
-Le barre di CarPlay si nascondono da sole e resta l'interfaccia di GassMaps.
+Le barre di CarPlay compaiono al tocco e si nascondono da sole: resta l'interfaccia di GassMaps con i suoi pulsanti
+**Liquid Glass** (barra in alto, pulsanti in basso, colonna e pannello di guida, barra della misura), come sul telefono.
 
 Anche: mappa nel widget della **Dashboard** di CarPlay (con scorciatoie Casa/Lavoro) e nel **quadro strumenti**.
 Con CarPlay collegato la posizione continua ad aggiornarsi anche a telefono bloccato e la mappa continua a essere disegnata.

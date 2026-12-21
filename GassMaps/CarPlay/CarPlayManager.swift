@@ -80,9 +80,10 @@ final class CarPlayManager: NSObject {
         interfaceController.prefersDarkUserInterfaceStyle = true
         let t = CPMapTemplate()
         t.mapDelegate = self
-        // i pulsanti di CarPlay sono i pulsanti dell'app: restano sempre visibili, come sul telefono
-        t.automaticallyHidesNavigationBar = false
-        t.hidesButtonsWithNavigationBar = false
+        // barre e pulsanti di CarPlay compaiono al tocco e poi si nascondono: restano visibili
+        // i pulsanti Liquid Glass dell'app (barra in alto, pulsanti in basso, guida), come sul telefono
+        t.automaticallyHidesNavigationBar = true
+        t.hidesButtonsWithNavigationBar = true
         mapTemplate = t
         refreshButtons()
         interfaceController.setRootTemplate(t, animated: false, completion: nil)
@@ -290,8 +291,8 @@ final class CarPlayManager: NSObject {
     private var moreButton: CPBarButton { bar(icon: "ellipsis") { $0.showScreenCommands() } }
 
     /// Pulsanti di CarPlay = pulsanti dell'app della schermata visibile, con le stesse icone e funzioni.
-    /// Sullo schermo dell'auto l'app non disegna questi pulsanti (MainMapScreen, NavigationPanel, MeasureBar):
-    /// c'è un solo pulsante per funzione e niente si sovrappone.
+    /// Sullo schermo dell'auto l'app disegna i suoi pulsanti Liquid Glass come sul telefono (MainMapScreen,
+    /// NavigationPanel, MeasureBar); quelli di CarPlay compaiono al tocco, ne eseguono le funzioni e si nascondono.
     func refreshButtons() {
         guard let t = mapTemplate else { return }
         var leading: [CPBarButton] = []

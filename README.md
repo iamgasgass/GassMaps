@@ -6,7 +6,7 @@
 
 **Il mondo reale in stile videogioco, con le funzioni di un navigatore vero.**
 
-Mappa reale in 13 temi ispirati ai videogiochi · navigazione svolta per svolta · guida vocale in italiano · Liquid Glass
+Mappa reale in 15 temi ispirati ai videogiochi · navigazione svolta per svolta · guida vocale in italiano · Liquid Glass
 
 <br>
 
@@ -124,6 +124,8 @@ Ogni tema ha mappa, icone dei luoghi, globo, inclinazione 3D, colore del percors
 | 11 | Midnight Route | guida notturna indaco, edifici 3D blu, luoghi colorati per tipo |
 | 12 | Crimson Heat | fondo antracite, quartieri a pennellate rosse bordati di nero, edifici 3D, strade e icone di Vice Noir |
 | 13 | Canyon Run | notte da corse: quartieri a mimetico turchese bordati di nero, edifici 3D, icone gialle/blu/rosse |
+| 14 | Leonyda Day | grigio-azzurro chiaro, edifici azzurri (3D se inclinata), strade bianche larghe, icone in fumetti rosa, scritte condensate maiuscole |
+| 15 | Leonyda Night | indaco notte, edifici blu pervinca (3D se inclinata), strade grigio-lavanda, parchi verde petrolio, icone in fumetti rosa |
 
 > Gli stili sono ispirati ai videogiochi ma **disegnati da zero**: nessuna mappa, icona o grafica originale è inclusa.
 
@@ -307,10 +309,12 @@ GassMaps/
 ├── Globe/            globo 3D della selezione dei temi
 ├── Views/            schermate SwiftUI (mappa, pannelli, ricerca, impostazioni, selezione mappa, splash)
 ├── Styles/           stili MapLibre generati (uno per tema + uno per il globo)
-├── Fonts/            qui va il font della splash (non incluso)
+├── Fonts/            Barlow Condensed (temi Leonyda, licenza OFL); qui va anche il font della splash (non incluso)
+├── Glyphs/           glifi delle scritte della mappa inclusi nell'app (temi Leonyda)
 └── Assets.xcassets/  icone dell'app (Classica, Chiara, Neon) e colori
 tools/
 ├── generate_styles.py   genera gli stili dei temi
+├── generate_glyphs.py   genera i glifi delle scritte da un font TTF (pip install freetype-py numpy scipy)
 └── generate_icons.py    genera le icone dell'app
 project.yml              progetto XcodeGen (target, Info.plist, permessi, pacchetti)
 .github/workflows/       compilazione dell'IPA non firmata

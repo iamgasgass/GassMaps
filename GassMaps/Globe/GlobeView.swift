@@ -356,7 +356,7 @@ final class GlobeCoordinator: NSObject, SCNSceneRendererDelegate {
 
         // icone del tema (priorità massima)
         for marker in GlobeMarkers.list(for: theme) {
-            guard let image = MapIcons.poiIcon(marker.category, theme: theme, pointSize: 40) else { continue }
+            guard let image = MapIcons.globeIcon(marker.category, theme: theme) else { continue }
             let node = makeBillboardNode(image: image)
             node.simdPosition = GlobeCoordinator.position(lat: marker.lat, lon: marker.lon, radius: 1.01)
             markersNode.addChildNode(node)
@@ -402,6 +402,7 @@ final class GlobeCoordinator: NSObject, SCNSceneRendererDelegate {
     static func labelImage(text: String, isCity: Bool, theme: MapTheme) -> UIImage? {
         let fontSize: CGFloat = 36
         let gtaTheme = theme.id == "noir" || theme.id == "palm"
+        _ = FontRegistry.pricedown   // registra i font inclusi nell'app (es. Barlow Condensed di Leonyda)
         let font = gtaTheme ? FontRegistry.gtaUIFont(size: fontSize)
             : (UIFont(name: theme.globeFont, size: fontSize) ?? UIFont.systemFont(ofSize: fontSize, weight: .heavy))
         let strokeAttrs: [NSAttributedString.Key: Any] = [

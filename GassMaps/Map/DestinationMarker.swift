@@ -39,6 +39,7 @@ enum DestinationMarker {
             case "storm": balloonPin(c, s, color: theme.accent)
             case "midnight": balloonPin(c, s, color: theme.accent)   // palloncino di Storm Isle nel ciano del percorso   // stesso colore del percorso
             case "crimson": pinkStar(c, s)
+            case "leonyda_night", "leonyda_day": balloonPin(c, s, color: theme.accent)   // segnaposto rosa del percorso
             default: cloverClassic(c, s, color: theme.accent)   // Street Heat: invariato
             }
         }

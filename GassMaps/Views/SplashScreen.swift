@@ -174,6 +174,8 @@ private struct SplashPalette {
         case "crimson": land = Color(hex: 0xD2373A); road = Color(hex: 0xB8B8B8); building = Color(hex: 0xFFB0A8, opacity: 0.35)
         case "midnight": land = Color(hex: 0x3B4161); road = Color(hex: 0x8D97C6); building = Color(hex: 0x46548A)
         case "storm": land = Color(hex: 0x43722F); road = Color(hex: 0x222222); building = Color(hex: 0xA3A6A9)
+        case "leonyda_night": land = Color(hex: 0x19193C); road = Color(hex: 0x878AA4); building = Color(hex: 0x52699F)
+        case "leonyda_day": land = Color(hex: 0xC4CAD7); road = Color(hex: 0xE1E1EE); building = Color(hex: 0xA1BBE3)
         default: land = Color(hex: 0x161616); road = Color(hex: 0xB8B8B8); building = Color(hex: 0x353535)
         }
     }

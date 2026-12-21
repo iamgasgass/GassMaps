@@ -16,6 +16,8 @@ GLYPHS = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf"
 BOLD = ["Noto Sans Bold"]
 REG = ["Noto Sans Regular"]
 ITAL = ["Noto Sans Italic"]
+# glifi inclusi nell'app (GassMaps/Glyphs, creati da tools/generate_glyphs.py) per i temi con un font proprio
+LOCAL_GLYPHS = "asset://glyphs_{fontstack}_{range}.pbf"
 
 NAME = ["coalesce", ["get", "name:it"], ["get", "name:latin"], ["get", "name"]]
 NAME_EN = ["coalesce", ["get", "name:en"], ["get", "name:latin"], ["get", "name"]]
@@ -137,6 +139,28 @@ THEMES = {
         path="#5c6590", rail="#6c7398", boundary="#8d97c6", label="#c9cde3",
         halo="#1f2338", road_label="#ffffff", road_halo="#1f2338", house="#9aa2c8",
         water_label="#8f9ad0", shield="#2f63d6", oneway=0.0, transform="none",
+    ),
+    # video allegato "Leonyda Night": fondo indaco notte, edifici blu pervinca, strade piene grigio-lavanda,
+    # parchi verde petrolio, scritte maiuscole condensate bianche con contorno scuro
+    # (i valori di bosco/sabbia/ghiaccio servono anche al globo: terra verde scura, deserti grigi, mare viola)
+    "leonyda_night": dict(
+        land="#19193c", wood="#185246", grass="#125855", sand="#313639", ice="#c9cede",
+        park="#125855", water="#26255e", waterway="#26255e", building="#52699f",
+        building_top="#5a72a8", minor="#878aa4", major="#878aa4", motor="#8d90aa",
+        path="#6f7290", rail="#878aa4", boundary="#8a8fb0", label="#ffffff",
+        halo="#05061a", road_label="#ffffff", road_halo="#05061a", house="#7c7e98",
+        water_label="#9a9cd0", shield="#3f4ac6", oneway=0.9, transform="uppercase",
+    ),
+    # video allegato "Leonyda Day": fondo grigio-azzurro chiaro, edifici azzurri, strade piene bianco-lavanda,
+    # parchi verdi, scritte maiuscole condensate bianche con contorno scuro, numeri civici neri
+    # (globo: terra verde chiaro, deserti sabbia chiara, mare ciano)
+    "leonyda_day": dict(
+        land="#c4cad7", wood="#7cc08f", grass="#90cb9b", sand="#ccd1ba", ice="#f2f6f8",
+        park="#77b792", water="#3198b9", waterway="#3198b9", building="#a1bbe3",
+        building_top="#a8c1e8", minor="#dedeec", major="#e1e1ee", motor="#e6e6f2",
+        path="#d4d6e3", rail="#b4b8c6", boundary="#6f8a8f", label="#ffffff",
+        halo="#1b1f2b", road_label="#ffffff", road_halo="#1b1f2b", house="#111318",
+        water_label="#ffffff", shield="#3f4ac6", oneway=0.9, transform="uppercase",
     ),
 }
 
@@ -271,6 +295,9 @@ def _poi_text_color(default):
 # building_mode: "extrude" (3D) | "flat" | "ink" (contorno a inchiostro) | "pattern" (texture)
 # pattern:       immagini disegnate dall'app (MapIcons.swift) usate come texture
 # ---------------------------------------------------------------------------
+# Leonyda (misurato sul video a zoom ~16.8): vie principali ~2.3 volte più larghe, vie minori ~1.6
+LEONYDA_ROADS = {"service": 1.6, "minor": 1.6, "secondary": 2.3, "primary": 2.3, "motorway": 2.3}
+
 EXTRA = {
     # rif. schermata 5 — scuro con strade a doppia linea, edifici piatti più chiari, icone nere
     "noir": dict(road_mode="casing", casing="#b8b8b8", inner="#6a6a6a", minor_solid="#a8a8a8",
@@ -358,6 +385,18 @@ EXTRA = {
                   path="#e8cb8c", path_solid=True, path_casing="#a07e45", rail="#5a4a3a",
                   label="#ffffff", halo="#000000", road_label="#ffffff", road_halo="#111111",
                   halo_width=2.2, labels=True),
+    # Leonyda (video allegato): strade piene senza bordo, edifici piatti visti dall'alto e in rilievo
+    # quando la mappa è inclinata (3D), font condensato incluso nell'app, nomi dei luoghi grigio-lavanda
+    "leonyda_night": dict(road_mode="solid", building_mode="extrude", building_flat=True, extrude_opacity=1.0,
+                          font="BarlowCondensed-SemiBold", letter_spacing=0, halo_width=1.4,
+                          road_factors=LEONYDA_ROADS, label_scale=1.5, path_solid=True, rail_solid=True, path="#2e3052",
+                          poi_label="#bdbfd1", wood="#134a47", grass="#125855", sand="#24264a", water="#26255e",
+                          house_halo="#05061a", labels=True),
+    "leonyda_day": dict(road_mode="solid", building_mode="extrude", building_flat=True, extrude_opacity=1.0,
+                        font="BarlowCondensed-SemiBold", letter_spacing=0, halo_width=1.4,
+                        road_factors=LEONYDA_ROADS, label_scale=1.5, path_solid=True, rail_solid=True, path="#cfd2e0",
+                        wood="#6aac86", grass="#86c19c", sand="#d9dbc9", water="#62bfe0",
+                        house_halo="#ffffff", labels=True),
 }
 
 
@@ -391,6 +430,16 @@ def map_style(tid, p):
     p = dict(p, **{k: v for k, v in x.items() if v is not None})
     labels = x.get("labels", True)
     layers = []
+    # font del tema: uno solo per tutte le scritte (letto dai glifi inclusi nell'app)
+    bold = reg = ital = [x["font"]] if x.get("font") else None
+    bold, reg, ital = bold or BOLD, reg or REG, ital or ITAL
+    spacing = x.get("letter_spacing", 0.04)
+    ls = x.get("label_scale", 1.0)   # scritte più grandi (Leonyda)
+
+    def tsize(v):
+        if ls == 1.0:
+            return v
+        return [(z, round(t * ls, 2)) for z, t in v] if isinstance(v, list) else round(v * ls, 2)
 
     bg = {"id": "background", "type": "background", "paint": {"background-color": p["land"]}}
     if x.get("bg_pattern"):
@@ -505,7 +554,7 @@ def map_style(tid, p):
 
     # edifici piatti / a inchiostro / a texture (sotto le strade)
     mode = x.get("building_mode", "extrude")
-    if mode in ("flat", "ink", "pattern"):
+    if mode in ("flat", "ink", "pattern") or x.get("building_flat"):
         b = {"id": "building", "type": "fill", "source": "openmaptiles", "source-layer": "building",
              "minzoom": 13, "paint": dict({"fill-color": p["building"]},
                                           **({"fill-opacity": x["building_opacity"]} if "building_opacity" in x else {}))}
@@ -531,7 +580,7 @@ def map_style(tid, p):
                                 scaled(road_widths("path"), 1.6, 1.4), minzoom=14))
     layers.append(road_line("road-path", p, ["path", "track"], p["path"], road_widths("path"), minzoom=14, dash=path_dash))
     layers.append(road_line("road-rail", p, ["rail", "transit"], p["rail"], road_widths("rail"), minzoom=12,
-                            dash=None if tid == "palm" else [3, 2]))
+                            dash=None if tid == "palm" or x.get("rail_solid") else [3, 2]))
 
     # strade
     if x.get("road_mode") == "casing":
@@ -549,8 +598,11 @@ def map_style(tid, p):
     else:
         colors = {"service": p["minor"], "minor": p["minor"], "secondary": p["major"],
                   "primary": p["major"], "motorway": p["motor"]}
+        factors = x.get("road_factors", {})
         for kind, classes, mz in ROAD_CLASSES:
-            layers.append(road_line(f"road-{kind}", p, classes, colors[kind], road_widths(kind), minzoom=mz))
+            layers.append(road_line(f"road-{kind}", p, classes, colors[kind],
+                                    scaled(road_widths(kind), factors[kind]) if kind in factors else road_widths(kind),
+                                    minzoom=mz))
 
     if mode == "extrude":
         ext = {
@@ -584,10 +636,11 @@ def map_style(tid, p):
     if labels:
         layers.append({"id": "housenumber", "type": "symbol", "source": "openmaptiles", "source-layer": "housenumber",
                        "minzoom": 17,
-                       "layout": {"text-field": ["get", "housenumber"], "text-font": BOLD, "text-size": 10},
-                       "paint": {"text-color": p["house"], "text-halo-color": p["halo"], "text-halo-width": 0.6}})
+                       "layout": {"text-field": ["get", "housenumber"], "text-font": bold, "text-size": tsize(10)},
+                       "paint": {"text-color": p["house"], "text-halo-color": x.get("house_halo", p["halo"]),
+                                 "text-halo-width": 1.0 if "house_halo" in x else 0.6}})
         layers.append({"id": "water-label", "type": "symbol", "source": "openmaptiles", "source-layer": "water_name",
-                       "layout": {"text-field": NAME, "text-font": ITAL, "text-size": 13, "text-letter-spacing": 0.2,
+                       "layout": {"text-field": NAME, "text-font": ital, "text-size": 13, "text-letter-spacing": 0.2,
                                   "text-transform": p["transform"], "text-max-width": 6},
                        "paint": {"text-color": p["water_label"], "text-halo-color": p["halo"], "text-halo-width": 0.6}})
         layers.append({
@@ -596,7 +649,7 @@ def map_style(tid, p):
             "filter": ["all", ["has", "ref"], ["<=", ["to-number", ["get", "ref_length"], 9], 6]],
             "layout": {
                 "symbol-placement": "point", "symbol-spacing": 400,
-                "text-field": ["get", "ref"], "text-font": BOLD, "text-size": 9,
+                "text-field": ["get", "ref"], "text-font": bold, "text-size": tsize(9),
                 "icon-image": "gm-shield", "icon-text-fit": "both", "icon-text-fit-padding": [2, 4, 2, 4],
                 "text-rotation-alignment": "viewport", "icon-rotation-alignment": "viewport",
             },
@@ -606,7 +659,7 @@ def map_style(tid, p):
             # nomi delle vie dentro fumetti orizzontali (come nella navigazione della foto)
             layers.append({"id": "road-label", "type": "symbol", "source": "openmaptiles", "source-layer": "transportation_name",
                            "minzoom": 15, "filter": ["has", "name"],
-                           "layout": {"symbol-placement": "point", "text-field": NAME, "text-font": REG,
+                           "layout": {"symbol-placement": "point", "text-field": NAME, "text-font": reg,
                                       "text-size": interp([(15, 12), (18, 15)]), "text-max-width": 14,
                                       "icon-image": "gm-callout", "icon-text-fit": "both",
                                       "icon-text-fit-padding": [5, 10, 7, 10],
@@ -617,9 +670,9 @@ def map_style(tid, p):
         else:
           layers.append({"id": "road-label", "type": "symbol", "source": "openmaptiles", "source-layer": "transportation_name",
                        "minzoom": 14,
-                       "layout": {"symbol-placement": "line", "text-field": NAME, "text-font": BOLD,
-                                  "text-size": interp([(14, 10), (16, 12.5), (18, 16)]),
-                                  "text-transform": p["transform"], "text-letter-spacing": 0.04,
+                       "layout": {"symbol-placement": "line", "text-field": NAME, "text-font": bold,
+                                  "text-size": interp(tsize([(14, 10), (16, 12.5), (18, 16)])),
+                                  "text-transform": p["transform"], "text-letter-spacing": spacing,
                                   "text-rotation-alignment": "map", "text-pitch-alignment": "viewport"},
                        "paint": {"text-color": p["road_label"], "text-halo-color": p["road_halo"],
                                  "text-halo-width": x.get("halo_width", 1.6), "text-halo-blur": 0.4 if tid == "neon" else 0}})
@@ -629,11 +682,11 @@ def map_style(tid, p):
         "minzoom": 15, "filter": ["<=", ["to-number", ["get", "rank"], 30], 22],
         "layout": {
             "icon-image": POI_ICON_EXPR, "icon-size": 0.55,  # stessa dimensione per tutti i temi "icon-allow-overlap": False,
-            "text-field": NAME if labels else "", "text-font": BOLD, "text-size": 10.5,
+            "text-field": NAME if labels else "", "text-font": bold, "text-size": tsize(10.5),
             "text-transform": p["transform"], "text-anchor": "top", "text-offset": [0, 1.2],
             "text-max-width": 8, "text-optional": True,
         },
-        "paint": {"text-color": _poi_text_color(p["label"]) if x.get("poi_text_colors") else p["label"],
+        "paint": {"text-color": _poi_text_color(p["label"]) if x.get("poi_text_colors") else x.get("poi_label", p["label"]),
                   "text-halo-color": p["halo"], "text-halo-width": x.get("halo_width", 1.3)},
     })
 
@@ -643,17 +696,17 @@ def map_style(tid, p):
                                    ("place-city", ["city"], [(4, 11), (10, 18)])]:
             layers.append({"id": lid, "type": "symbol", "source": "openmaptiles", "source-layer": "place",
                            "filter": cls(*classes),
-                           "layout": {"text-field": NAME, "text-font": BOLD, "text-transform": p["transform"],
-                                      "text-size": interp(size), "text-max-width": 8},
+                           "layout": {"text-field": NAME, "text-font": bold, "text-transform": p["transform"],
+                                      "text-size": interp(tsize(size)), "text-max-width": 8},
                            "paint": {"text-color": p["label"], "text-halo-color": p["halo"], "text-halo-width": 1.5}})
     layers.append({"id": "place-country", "type": "symbol", "source": "openmaptiles", "source-layer": "place",
                    "filter": cls("country"), "maxzoom": 9,
-                   "layout": {"text-field": NAME_EN, "text-font": BOLD, "text-transform": p["transform"],
+                   "layout": {"text-field": NAME_EN, "text-font": bold, "text-transform": p["transform"],
                               "text-size": interp([(2, 10), (6, 16)]), "text-max-width": 7},
                    "paint": {"text-color": p["label"], "text-halo-color": p["halo"], "text-halo-width": 1.6}})
 
     return {"version": 8, "name": "GassMaps " + tid, "sources": sources,
-            "glyphs": GLYPHS, "layers": layers}
+            "glyphs": LOCAL_GLYPHS if x.get("font") else GLYPHS, "layers": layers}
 
 
 # Colori della superficie del globo misurati sul video (terra, acqua)
@@ -671,6 +724,8 @@ GLOBE_COLORS = {
     "midnight": ("#3b4161", "#262e4c"),
     "crimson": ("#34363a", "#4a0d12"),
     "canyon": ("#232b2c", "#0f1e24"),
+    "leonyda_night": ("#143b40", "#26255e"),
+    "leonyda_day": ("#90cb9b", "#3198b9"),
 }
 
 

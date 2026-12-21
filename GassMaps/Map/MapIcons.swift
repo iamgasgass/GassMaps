@@ -83,6 +83,10 @@ enum IconFrame {
     case tactical(fill: UIColor, bracket: UIColor)
     /// segnaposto tondo a goccia colorato per categoria con glifo scuro (Midnight Route)
     case teardrop(glyph: UIColor)
+    /// fumetto quadrato arrotondato chiaro con bordo scuro sottile, codina in basso e glifo scuro (Leonyda)
+    case bubble(fill: UIColor, border: UIColor)
+    /// cerchio pieno colorato con anello scuro, punta in basso e glifo scuro (Leonyda: spettacoli e globo)
+    case pinCircle(fill: UIColor, ring: UIColor)
 }
 
 struct ThemeIconSet {
@@ -97,6 +101,10 @@ struct ThemeIconSet {
     var cloverDefault = false
     /// icona predefinita: segnaposto rosso (Palm Coast)
     var redPinDefault = false
+    /// cornici diverse da quella del tema per alcune categorie
+    var frames: [POICategory: IconFrame] = [:]
+
+    func frameFor(_ c: POICategory) -> IconFrame { frames[c] ?? frame }
 
     func glyph(_ c: POICategory) -> String { glyphs[c] ?? c.baseGlyph }
     func color(_ c: POICategory) -> UIColor { colors[c] ?? tint }
@@ -200,6 +208,18 @@ enum MapIcons {
             for c in [POICategory.cinema, .theatre, .museum, .attraction, .monument, .library] { colors[c] = teal }
             return ThemeIconSet(frame: .teardrop(glyph: UIColor(hex: 0x1F2338)), tint: UIColor(hex: 0xAAB1D2), colors: colors)
 
+        case "leonyda_night", "leonyda_day": // video Leonyda: fumetti rosa chiaro con glifo nero, parcheggi bianchi,
+            // spettacoli e locali in cerchi rosa (uguali di giorno e di notte)
+            let ink = UIColor(hex: 0x1A1013), border = UIColor(hex: 0x2A1A1E)
+            let pinkCircle = IconFrame.pinCircle(fill: leonydaPink, ring: UIColor(hex: 0x2F1C30))
+            var frames: [POICategory: IconFrame] = [.parking: .bubble(fill: .white, border: border)]
+            for c in [POICategory.theatre, .cinema, .nightclub, .attraction] { frames[c] = pinkCircle }
+            return ThemeIconSet(frame: .bubble(fill: UIColor(hex: 0xFBE1E6), border: border), tint: ink,
+                                glyphs: [.library: "book.fill", .worship: "cross.fill", .townhall: "building.columns.fill",
+                                         .park: "tree.fill", .parking: "parkingsign", .post: "envelope.fill",
+                                         .default: "mappin"],
+                                frames: frames)
+
         case "heat": // glifi bianchi
             return ThemeIconSet(frame: .outline(halo: UIColor(hex: 0x2A1E5A)), tint: w)
 
@@ -212,6 +232,23 @@ enum MapIcons {
                                          .car: "cart.fill", .garden: "leaf.fill", .museum: "crown.fill",
                                          .clothes: "hanger", .default: "signpost.right.fill"])
         }
+    }
+
+    /// Rosa dei segnaposto Leonyda (cerchi sulla mappa e sul globo, percorso)
+    static let leonydaPink = UIColor(hex: 0xE95798)
+
+    static func isLeonyda(_ theme: MapTheme) -> Bool { theme.id.hasPrefix("leonyda") }
+
+    /// Icona dei luoghi sul globo: come sulla mappa, tranne Leonyda che sul globo usa cerchi rosa
+    /// con anello scuro e glifo scuro per tutte le categorie (come nel video).
+    static func globeIcon(_ cat: POICategory, theme: MapTheme) -> UIImage? {
+        guard isLeonyda(theme) else { return poiIcon(cat, theme: theme, pointSize: 40) }
+        let set = iconSet(for: theme)
+        let frame = IconFrame.pinCircle(fill: leonydaPink, ring: UIColor(hex: 0x2F1C30))
+        let ink = UIColor(hex: 0x2A0F24)
+        let img = framedSymbol(set.glyph(cat), color: ink, frame: frame, pointSize: 30)
+            ?? framedSymbol(cat.baseGlyph, color: ink, frame: frame, pointSize: 30)
+        return img.map { normalized($0, pixel: false) }
     }
 
     // MARK: Installazione nello stile
@@ -300,9 +337,10 @@ enum MapIcons {
         if cat == .default && set.redPinDefault { return redPin(size: pointSize * 1.5) }
         if theme.id == "pixel", let sprite = PixelArt.sprite(for: cat) { return sprite }
         let color = set.color(cat)
-        return framedSymbol(set.glyph(cat), color: color, frame: set.frame, pointSize: pointSize)
-            ?? framedSymbol(cat.baseGlyph, color: color, frame: set.frame, pointSize: pointSize)
-            ?? framedSymbol("mappin", color: color, frame: set.frame, pointSize: pointSize)
+        let frame = set.frameFor(cat)
+        return framedSymbol(set.glyph(cat), color: color, frame: frame, pointSize: pointSize)
+            ?? framedSymbol(cat.baseGlyph, color: color, frame: frame, pointSize: pointSize)
+            ?? framedSymbol("mappin", color: color, frame: frame, pointSize: pointSize)
     }
 
     /// Ritaglia i margini trasparenti e adatta l'icona al quadrato standard.
@@ -419,6 +457,47 @@ enum MapIcons {
                 UIColor.white.withAlphaComponent(0.85).setStroke(); path.lineWidth = 1.2; path.stroke()
                 let s = base.size
                 base.withTintColor(glyphColor, renderingMode: .alwaysOriginal)
+                    .draw(in: CGRect(x: center.x - s.width / 2, y: center.y - s.height / 2, width: s.width, height: s.height))
+            }
+        case .bubble(let fill, let border):
+            // fumetto: quadrato arrotondato con codina centrale in basso
+            guard let base = glyphImage(name, pointSize: pointSize * 0.6, weight: .heavy) else { return nil }
+            let side = pointSize * 1.3, tail = side * 0.16, lw = max(1.2, side * 0.045)
+            let fmt = UIGraphicsImageRendererFormat()
+            fmt.scale = 2
+            return UIGraphicsImageRenderer(size: CGSize(width: side + lw * 2, height: side + tail + lw * 2), format: fmt).image { ctx in
+                let box = CGRect(x: lw, y: lw, width: side, height: side)
+                let path = UIBezierPath(roundedRect: box, cornerRadius: side * 0.22)
+                let t = UIBezierPath()
+                t.move(to: CGPoint(x: box.midX - tail * 0.9, y: box.maxY - 0.5))
+                t.addLine(to: CGPoint(x: box.midX, y: box.maxY + tail))
+                t.addLine(to: CGPoint(x: box.midX + tail * 0.9, y: box.maxY - 0.5))
+                t.close()
+                path.append(t)
+                // contorno pieno sotto (anche attorno alla codina), poi il riempimento
+                border.setStroke(); path.lineWidth = lw * 2; path.lineJoin = .round; path.stroke()
+                fill.setFill(); path.fill()
+                let s = base.size
+                base.withTintColor(color, renderingMode: .alwaysOriginal)
+                    .draw(in: CGRect(x: box.midX - s.width / 2, y: box.midY - s.height / 2, width: s.width, height: s.height))
+            }
+        case .pinCircle(let fill, let ring):
+            // cerchio pieno con piccola punta in basso e anello scuro
+            guard let base = glyphImage(name, pointSize: pointSize * 0.58, weight: .heavy) else { return nil }
+            let d = pointSize * 1.3, tip = d * 0.14, lw = max(1.2, d * 0.05)
+            let fmt = UIGraphicsImageRendererFormat()
+            fmt.scale = 2
+            return UIGraphicsImageRenderer(size: CGSize(width: d + lw * 2, height: d + tip + lw * 2), format: fmt).image { ctx in
+                let r = d / 2
+                let center = CGPoint(x: lw + r, y: lw + r)
+                let path = UIBezierPath()
+                path.addArc(withCenter: center, radius: r, startAngle: .pi * 0.62, endAngle: .pi * 0.38, clockwise: true)
+                path.addLine(to: CGPoint(x: center.x, y: lw + d + tip))
+                path.close()
+                ring.setStroke(); path.lineWidth = lw * 2; path.lineJoin = .round; path.stroke()
+                fill.setFill(); path.fill()
+                let s = base.size
+                base.withTintColor(color, renderingMode: .alwaysOriginal)
                     .draw(in: CGRect(x: center.x - s.width / 2, y: center.y - s.height / 2, width: s.width, height: s.height))
             }
         case .tactical(let fill, let bracket):
@@ -678,6 +757,7 @@ enum MapIcons {
         case "contract": color = UIColor(hex: 0x2A2B2D)
         case "storm": color = UIColor(hex: 0x2F7BFF)
         case "midnight": color = UIColor(hex: 0x2F63D6)
+        case "leonyda_night", "leonyda_day": color = UIColor(hex: 0x3F4AC6)   // SS18 blu con bordo bianco (video)
         default: color = UIColor(hex: 0x2F47C9)
         }
         return UIGraphicsImageRenderer(size: CGSize(width: 24, height: 16), format: fmt).image { _ in

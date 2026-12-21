@@ -231,6 +231,26 @@ enum Themes {
             markers: [],
             globeFont: "AvenirNextCondensed-Bold", globeUppercase: true, globeLabel: UIColor(hex: 0xC9D6D3), globeLabelHalo: UIColor(hex: 0x0D1213),
             haze: UIColor(hex: 0x2B5560), glow: UIColor(hex: 0x4FB3AE), glowCore: UIColor(hex: 0xD7F5F2), mapPitch: 0, vignette: 0.35,
-            arrowColor: UIColor(hex: 0xFDC173))
+            arrowColor: UIColor(hex: 0xFDC173)),
+        // video allegato "Leonyda Day": grigio-azzurro chiaro, edifici azzurri, strade bianche,
+        // icone in fumetti rosa chiaro, scritte condensate maiuscole; globo verde chiaro con mare ciano
+        MapTheme(
+            id: "leonyda_day", name: "Leonyda Day",
+            backgroundTop: Color(hex: 0x090B1A), backgroundBottom: Color(hex: 0x090B1A),
+            accent: UIColor(hex: 0xE95798), iconColor: .white, iconHalo: UIColor(hex: 0x1B1F2B),
+            polar: UIColor(hex: 0xF2F6F8), buttonTint: .white,
+            markers: [],
+            globeFont: "BarlowCondensed-SemiBold", globeUppercase: true, globeLabel: UIColor(hex: 0x1B1F2B), globeLabelHalo: UIColor(hex: 0xE9F0F2),
+            haze: UIColor(hex: 0xC7DCDD), glow: UIColor(hex: 0x77C3DA), glowCore: UIColor(hex: 0xF4FAFF), mapPitch: 55, vignette: 0),
+        // video allegato "Leonyda Night": indaco notte, edifici blu pervinca, strade grigio-lavanda,
+        // icone in fumetti rosa chiaro, scritte condensate maiuscole; globo verde scuro con mare viola
+        MapTheme(
+            id: "leonyda_night", name: "Leonyda Night",
+            backgroundTop: Color(hex: 0x090B1A), backgroundBottom: Color(hex: 0x090B1A),
+            accent: UIColor(hex: 0xE95798), iconColor: .white, iconHalo: UIColor(hex: 0x05061A),
+            polar: UIColor(hex: 0xC9CEDE), buttonTint: .white,
+            markers: [],
+            globeFont: "BarlowCondensed-SemiBold", globeUppercase: true, globeLabel: UIColor(hex: 0xFFFFFF), globeLabelHalo: UIColor(hex: 0x05061A),
+            haze: UIColor(hex: 0x3A3C78), glow: UIColor(hex: 0x8C93C8), glowCore: UIColor(hex: 0xBFC1CE), mapPitch: 55, vignette: 0)
     ]
 }

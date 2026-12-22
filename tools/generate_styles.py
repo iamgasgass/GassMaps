@@ -313,20 +313,31 @@ EXTRA = {
                  land="#d4c09a", bg_pattern="gm-paper", building="#c3ad89", building_mode="ink",
                  ink="#2e2b24", water="#8f9283", water_outline="#2e2b24", park="#cdb891",
                  wood="#cdb891", grass="#d0bb94", path="#3a362d", rail="#3a362d",
-                 label="#2b2924", halo="#d4c09a", road_label="#2b2924", road_halo="#d4c09a", labels=True),
+                 label="#2b2924", halo="#d4c09a", road_label="#2b2924", road_halo="#d4c09a", labels=True,
+                 # foto allegata: maiuscole condensate "ritagliate a mano" (GassMaps Dust = Big Shoulders, OFL, con le
+                 # lettere ruotate e spostate da tools/derive_fonts.py), nomi delle vie molto spaziati
+                 font="GassMapsDust-Regular", letter_spacing=0.2, halo_width=1.3,
+                 label_scale=1.25, road_label_scale=1.05, poi_max_width=12),
     # rif. schermata 3 — erba, acqua e tetti a blocchi pixelati, strade grigie
     "pixel": dict(road_mode="solid", minor="#8e8e8e", major="#969696", motor="#a0a0a0",
                   land="#6e9050", bg_pattern="gm-grass", water="#5a5abe", water_pattern="gm-water",
                   building="#a8784a", building_mode="pattern", building_pattern="gm-planks",
                   building_pattern_big="gm-stone", park="#6e9050", wood="#4f7a33", grass="#6e9050",
-                  label="#ffffff", halo="#2a2a2a", road_label="#ffffff", road_halo="#2a2a2a",
-                  transform="none", labels=True),
+                  label="#39120b", halo="#fbe9af", road_label="#39120b", road_halo="#fbe9af",
+                  transform="none", labels=True,
+                  # foto allegata: font pixel (Pixelify Sans, OFL), testo marrone scuro con contorno crema,
+                  # luoghi con maiuscole e minuscole, nomi delle vie maiuscoli e spaziati
+                  font="PixelifySans-Regular", road_transform="uppercase", letter_spacing=0.12,
+                  halo_width=2.0, label_scale=1.25, road_label_scale=1.15, poi_max_width=9),
     # rif. mappa di San Andreas allegata — campagna verde, città grigie, strade chiare, acqua blu-grigia
     "palm": dict(road_mode="solid", minor="#151515", major="#0d0d0d", motor="#050505",
                  land="#5e9e48", urban="#8b8b8b", building="#f4f4f2", building_mode="flat",
                  water="#6e8db4", park="#8cc965", wood="#3f7d32", grass="#7bbd57", sand="#b39a73",
                  path="#c9b892", rail="#5a5a5a", label="#ffffff", halo="#000000",
-                 road_label="#ffffff", road_halo="#000000", labels=True),
+                 road_label="#ffffff", road_halo="#000000", labels=True,
+                 # come Vice Noir: scritte in stile GTA (GassMaps Noir), luoghi con maiuscole e minuscole, vie spaziate
+                 font="GassMapsNoir-Regular", poi_transform="none", letter_spacing=0.16,
+                 halo_width=2.2, label_scale=0.92, road_label_scale=0.85, poi_max_width=14),
     # rif. schermata 4 — nero, strade ciano a doppia linea, edifici 3D cremisi, etichette arancioni
     "neon": dict(road_mode="casing", casing="#4b9fb0", inner="#070707", minor_solid=None,
                  land="#070707", building="#b3204a", building_mode="extrude", water="#0f2347",
@@ -682,7 +693,7 @@ def map_style(tid, p):
                        "minzoom": 14,
                        "layout": {"symbol-placement": "line", "text-field": NAME, "text-font": bold,
                                   "text-size": interp(tsize([(14, 10), (16, 12.5), (18, 16)], x.get("road_label_scale"))),
-                                  "text-transform": p["transform"], "text-letter-spacing": spacing,
+                                  "text-transform": x.get("road_transform", p["transform"]), "text-letter-spacing": spacing,
                                   "text-rotation-alignment": "map", "text-pitch-alignment": "viewport"},
                        "paint": {"text-color": p["road_label"], "text-halo-color": p["road_halo"],
                                  "text-halo-width": x.get("halo_width", 1.6), "text-halo-blur": 0.4 if tid == "neon" else 0}})

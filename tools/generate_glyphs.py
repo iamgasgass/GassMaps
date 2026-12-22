@@ -24,7 +24,9 @@ FONTS = [
     ("BarlowCondensed-SemiBold", os.path.join(ROOT, "GassMaps", "Fonts", "BarlowCondensed-SemiBold.ttf"), None),
     # Storm Isle: lo spazio di Luckiest Guy (0.21 em) è la metà di quello tra le parole nella foto di riferimento
     ("LuckiestGuy-Regular", os.path.join(ROOT, "GassMaps", "Fonts", "LuckiestGuy-Regular.ttf"), 0.42),
-    ("GassMapsNoir-Regular", os.path.join(ROOT, "GassMaps", "Fonts", "GassMapsNoir.otf"), None),   # Vice Noir
+    ("GassMapsNoir-Regular", os.path.join(ROOT, "GassMaps", "Fonts", "GassMapsNoir.otf"), None),   # Vice Noir, Palm Coast
+    ("GassMapsDust-Regular", os.path.join(ROOT, "GassMaps", "Fonts", "GassMapsDust.ttf"), None),   # Dust Valley
+    ("PixelifySans-Regular", os.path.join(ROOT, "GassMaps", "Fonts", "PixelifySans-Regular.ttf"), None),   # Pixel Land
 ]
 
 SIZE = 24

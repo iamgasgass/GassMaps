@@ -91,7 +91,7 @@ enum Themes {
                 GlobeMarker(lat: 40, lon: -100, symbol: "dollarsign.circle.fill"),
                 GlobeMarker(lat: 48, lon: 10, symbol: "cup.and.saucer.fill")
             ],
-            globeFont: "Copperplate-Bold", globeUppercase: true, globeLabel: UIColor(hex: 0x2B1B0B), globeLabelHalo: UIColor(hex: 0xE8D6B0), haze: UIColor(hex: 0xE3D1B8), glow: UIColor(hex: 0x5994FF), glowCore: UIColor(hex: 0xEBF0FF), mapPitch: 0, vignette: 0.6),
+            globeFont: "GassMapsDust-Regular", globeUppercase: true, globeLabel: UIColor(hex: 0x2B1B0B), globeLabelHalo: UIColor(hex: 0xE8D6B0), haze: UIColor(hex: 0xE3D1B8), glow: UIColor(hex: 0x5994FF), glowCore: UIColor(hex: 0xEBF0FF), mapPitch: 0, vignette: 0.6),
         MapTheme(
             id: "noir", name: "Vice Noir",
             backgroundTop: Color(hex: 0x051626), backgroundBottom: Color(hex: 0x051626),
@@ -139,7 +139,7 @@ enum Themes {
                 GlobeMarker(lat: 30, lon: -60, symbol: "suit.diamond.fill", color: UIColor(hex: 0x2ED36B)),
                 GlobeMarker(lat: 10, lon: 20, symbol: "mug.fill", color: UIColor(hex: 0xF2B233))
             ],
-            globeFont: "Courier-Bold", globeUppercase: false, globeLabel: .white, globeLabelHalo: UIColor(hex: 0x1D1D4A), haze: UIColor(hex: 0x8F8DE0), glow: UIColor(hex: 0x5994FF), glowCore: UIColor(hex: 0xEBF0FF), mapPitch: 28, vignette: 0.3, userMarker: 3),
+            globeFont: "PixelifySans-Regular", globeUppercase: false, globeLabel: .white, globeLabelHalo: UIColor(hex: 0x1D1D4A), haze: UIColor(hex: 0x8F8DE0), glow: UIColor(hex: 0x5994FF), glowCore: UIColor(hex: 0xEBF0FF), mapPitch: 28, vignette: 0.3, userMarker: 3),
         MapTheme(
             id: "neon", name: "Neon District",
             backgroundTop: Color(hex: 0x051626), backgroundBottom: Color(hex: 0x051626),
@@ -163,7 +163,7 @@ enum Themes {
                 GlobeMarker(lat: 40, lon: 50, symbol: "car.side.fill", color: UIColor(hex: 0x2E6BF2)),
                 GlobeMarker(lat: 27, lon: 75, symbol: "die.face.5.fill", color: .white)
             ],
-            globeFont: "Futura-CondensedExtraBold", globeUppercase: false, globeLabel: .white, globeLabelHalo: .black, haze: UIColor(hex: 0xA5ABB8), glow: UIColor(hex: 0x5994FF), glowCore: UIColor(hex: 0xEBF0FF), mapPitch: 15, vignette: 0.2),
+            globeFont: "GassMapsNoir-Regular", globeUppercase: false, globeLabel: .white, globeLabelHalo: .black, haze: UIColor(hex: 0xA5ABB8), glow: UIColor(hex: 0x5994FF), glowCore: UIColor(hex: 0xEBF0FF), mapPitch: 15, vignette: 0.2),
         MapTheme(
             id: "heat", name: "Street Heat",
             backgroundTop: Color(hex: 0x0B0E20), backgroundBottom: Color(hex: 0x0B0E20),

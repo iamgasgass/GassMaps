@@ -111,12 +111,12 @@ Ogni tema ha mappa, icone dei luoghi, globo, inclinazione 3D, colore del percors
 
 | # | Tema | Stile |
 |:-:|---|---|
-| 1 | Dust Valley | pergamena seppia western, edifici a inchiostro |
+| 1 | Dust Valley | pergamena seppia western, edifici a inchiostro, scritte condensate ritagliate a mano (GassMaps Dust) |
 | 2 | **Vice Noir** *(predefinito)* | noir urbano scuro, strade a doppia linea, icone nere con contorno bianco, scritte in stile GTA (GassMaps Noir) |
 | 3 | Bunker OS | terminale verde fosforescente, icone esagonali |
-| 4 | Pixel Land | mondo a blocchi: erba, acqua e tetti pixelati, icone pixel art, freccia a blocchi |
+| 4 | Pixel Land | mondo a blocchi: erba, acqua e tetti pixelati, icone pixel art, freccia a blocchi, scritte pixel (Pixelify Sans) |
 | 5 | Neon District | nero con strade ciano, edifici 3D cremisi, icone esagonali |
-| 6 | Palm Coast | campagna verde, città grigie, strade nere, icone colorate |
+| 6 | Palm Coast | campagna verde, città grigie, strade nere, icone colorate, scritte in stile GTA (GassMaps Noir) |
 | 7 | Street Heat | satellite tinto di viola, strade grigio-azzurre |
 | 8 | Old Kingdom | medievale, tetti di coppi in 3D |
 | 9 | Silent Contract | mappa tattica grigia, icone quadrate nere |
@@ -310,13 +310,16 @@ GassMaps/
 ├── Views/            schermate SwiftUI (mappa, pannelli, ricerca, impostazioni, selezione mappa, splash)
 ├── Styles/           stili MapLibre generati (uno per tema + uno per il globo)
 ├── Fonts/            font delle scritte: Barlow Condensed (Leonyda, OFL), Luckiest Guy (Storm Isle, Apache 2.0),
-│                     GassMaps Noir (Vice Noir, CC0); qui va anche il font della splash (non incluso)
-├── Glyphs/           glifi delle scritte della mappa inclusi nell'app (Leonyda, Storm Isle, Vice Noir)
+│                     GassMaps Noir (Vice Noir e Palm Coast, CC0), GassMaps Dust (Dust Valley, OFL),
+│                     Pixelify Sans (Pixel Land, OFL); qui va anche il font della splash (non incluso)
+├── Glyphs/           glifi delle scritte della mappa inclusi nell'app (Leonyda, Storm Isle, Vice Noir, Palm Coast,
+│                     Dust Valley, Pixel Land)
 └── Assets.xcassets/  icone dell'app (Classica, Chiara, Neon) e colori
 tools/
 ├── generate_styles.py   genera gli stili dei temi
 ├── generate_glyphs.py   genera i glifi delle scritte da un font TTF/OTF (pip install freetype-py numpy scipy)
 ├── widen_font.py        crea GassMaps Noir allargando Velvenda Megablack (tools/fonts, CC0) (pip install fonttools)
+├── derive_fonts.py      crea GassMaps Dust e Pixelify Sans statico dai font variabili in tools/fonts (OFL)
 └── generate_icons.py    genera le icone dell'app
 project.yml              progetto XcodeGen (target, Info.plist, permessi, pacchetti)
 .github/workflows/       compilazione dell'IPA non firmata

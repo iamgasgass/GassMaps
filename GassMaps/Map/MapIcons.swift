@@ -154,10 +154,9 @@ enum MapIcons {
                                          .car: "figure.equestrian.sports", .bank: "dollarsign",
                                          .police: "star.fill", .default: "dollarsign"])
 
-        case "bunker": // esagoni verdi
-            let g = UIColor(hex: 0x5DFF5D)
-            return ThemeIconSet(frame: .hexagon(fill: UIColor(hex: 0x031203), ring: g), tint: g,
-                                glyphs: [.fuel: "bolt.fill", .default: "atom"])
+        case "bunker": // foto Pip-Boy: sagome verdi con contorno scuro, mirino per i luoghi generici
+            return ThemeIconSet(frame: .outline(halo: UIColor(hex: 0x0D1A0B)), tint: UIColor(hex: 0x6EEC49),
+                                glyphs: [.garden: "tree.fill", .default: "viewfinder"])
 
         case "pixel": // pixel art: sprite disegnati + glifi pixelati colorati, tutti 16×16
             return ThemeIconSet(frame: .pixel(halo: UIColor(hex: 0x1D1D1D)), tint: UIColor(hex: 0xBDBDBD), colors: [

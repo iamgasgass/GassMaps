@@ -22,7 +22,8 @@ struct SplashScreen: View {
                     .position(x: geo.size.width / 2, y: geo.size.height * 0.58)
 
                 VStack(spacing: 12) {
-                    LogoView(size: 58)
+                    // GassMaps Noir è largo (≈5.8 em per "GassMaps" + contorno): il titolo resta nel pannello
+                    LogoView(size: min(58, (geo.size.width - 90) / 6.0))
                     Text("Il mondo reale, in stile videogioco")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Color.white.opacity(0.85))
@@ -164,7 +165,7 @@ private struct SplashPalette {
         switch id {
         case "palm": land = Color(hex: 0x5E9E48); road = Color(hex: 0x151515); building = Color(hex: 0xF4F4F2)
         case "dust": land = Color(hex: 0xD4C09A); road = Color(hex: 0x2C2A25); building = Color(hex: 0xC3AD89)
-        case "bunker": land = Color(hex: 0x061206); road = Color(hex: 0x2CCF2C); building = Color(hex: 0x0B2A0B)
+        case "bunker": land = Color(hex: 0x1C3017); road = Color(hex: 0x5CB83A); building = Color(hex: 0x1E3419)
         case "pixel": land = Color(hex: 0x6E9050); road = Color(hex: 0x8E8E8E); building = Color(hex: 0xA8784A)
         case "neon": land = Color(hex: 0x070707); road = Color(hex: 0x4B9FB0); building = Color(hex: 0xB3204A)
         case "heat": land = Color(hex: 0x9B55DD); road = Color(hex: 0xAAB7C0); building = Color(hex: 0xB8A8FF, opacity: 0.35)
@@ -277,7 +278,7 @@ private struct SplashUserArrow: View {
 }
 
 
-/// Scritta "GassMaps" nel font di GTA San Andreas (Pricedown): riempimento bianco, contorno nero spesso.
+/// Scritta "GassMaps" nel font di Vice Noir (GassMaps Noir): riempimento bianco, contorno nero spesso.
 struct LogoView: View {
     var size: CGFloat = 66
 

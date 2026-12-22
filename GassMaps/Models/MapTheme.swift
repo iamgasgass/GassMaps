@@ -126,7 +126,7 @@ enum Themes {
                 GlobeMarker(lat: 55, lon: 40, symbol: "person.fill"),
                 GlobeMarker(lat: 35, lon: 110, symbol: "atom")
             ],
-            globeFont: "Menlo-Bold", globeUppercase: true, globeLabel: UIColor(hex: 0x5DFF5D), globeLabelHalo: .black, haze: UIColor(hex: 0x0F3A12), glow: UIColor(hex: 0x33FF4D), glowCore: UIColor(hex: 0x9CFF9C)),
+            globeFont: "NK57MonospaceScRg-Bold", globeUppercase: true, globeLabel: UIColor(hex: 0x65FF20), globeLabelHalo: UIColor(hex: 0x0D250B), haze: UIColor(hex: 0x0F3A12), glow: UIColor(hex: 0x33FF4D), glowCore: UIColor(hex: 0x9CFF9C)),
         MapTheme(
             id: "pixel", name: "Pixel Land",
             backgroundTop: Color(hex: 0x051626), backgroundBottom: Color(hex: 0x051626),

@@ -3,7 +3,7 @@ import UIKit
 /// Texture ripetibili usate come "background-pattern" / "fill-pattern" negli stili mappa.
 /// Disegnate interamente dall'app (nessuna immagine esterna).
 enum Textures {
-    static let names = ["gm-paper", "gm-grass", "gm-water", "gm-planks", "gm-stone", "gm-roof", "gm-trees", "gm-meadow", "gm-camo", "gm-swirl"]
+    static let names = ["gm-paper", "gm-grass", "gm-water", "gm-planks", "gm-stone", "gm-roof", "gm-trees", "gm-meadow", "gm-camo", "gm-swirl", "gm-scan"]
 
     private static var cache: [String: UIImage] = [:]
 
@@ -21,6 +21,7 @@ enum Textures {
         case "gm-meadow": img = meadow()
         case "gm-camo": img = camo()
         case "gm-swirl": img = swirl()
+        case "gm-scan": img = scanlines()
         default: img = nil
         }
         if let img = img { cache[name] = img }
@@ -32,6 +33,21 @@ enum Textures {
         fmt.scale = 2
         fmt.opaque = true
         return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: fmt)
+    }
+
+    /// Righe di scansione di uno schermo a fosfori (Bunker OS), trasparenti, da sovrapporre a tutta la mappa:
+    /// ogni 4 pt una riga scura sottile e una riga appena più chiara (misurate sulla foto di riferimento).
+    private static func scanlines() -> UIImage {
+        let fmt = UIGraphicsImageRendererFormat()
+        fmt.scale = 3
+        fmt.opaque = false
+        return UIGraphicsImageRenderer(size: CGSize(width: 8, height: 4), format: fmt).image { ctx in
+            let c = ctx.cgContext
+            c.setFillColor(UIColor.black.withAlphaComponent(0.12).cgColor)
+            c.fill(CGRect(x: 0, y: 0, width: 8, height: 2.0 / 3.0))
+            c.setFillColor(UIColor(red: 0.59, green: 1, blue: 0.43, alpha: 0.05).cgColor)
+            c.fill(CGRect(x: 0, y: 1, width: 8, height: 1))
+        }
     }
 
     /// Pergamena: base sabbia + puntini e fibre (ripetibile: tutto avvolto sui bordi)

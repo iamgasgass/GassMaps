@@ -3,8 +3,8 @@ import CoreText
 import SwiftUI
 
 /// Registra a runtime i font presenti nel bundle (cartella GassMaps/Fonts).
-/// Per il font di GTA San Andreas copia "pricedown.ttf" / "pricedown bl.otf" in GassMaps/Fonts:
-/// viene trovato e usato automaticamente (splash, nomi dei temi, etichette del globo GTA).
+/// Il titolo della splash usa il font di Vice Noir (GassMaps Noir); senza di esso, "pricedown.ttf" /
+/// "pricedown bl.otf" in GassMaps/Fonts viene trovato e usato automaticamente.
 enum FontRegistry {
     /// Nome PostScript del font Pricedown, se presente nel bundle.
     static let pricedown: String? = {
@@ -27,14 +27,24 @@ enum FontRegistry {
         return found
     }()
 
-    /// Font "stile GTA": Pricedown se disponibile, altrimenti un sostituto pesante e condensato.
+    /// Font delle scritte di Vice Noir (GassMaps Noir, incluso nell'app).
+    static let viceNoirName = "GassMapsNoir-Regular"
+
+    /// Nome del font "stile GTA": quello di Vice Noir, poi Pricedown se presente nel bundle.
+    static let gtaName: String? = {
+        let registered = pricedown          // registra tutti i font inclusi nell'app
+        if UIFont(name: viceNoirName, size: 12) != nil { return viceNoirName }
+        return registered
+    }()
+
+    /// Font "stile GTA" (titolo della splash): quello di Vice Noir, altrimenti un sostituto pesante e condensato.
     static func gta(size: CGFloat) -> Font {
-        if let name = pricedown { return .custom(name, size: size) }
+        if let name = gtaName { return .custom(name, size: size) }
         return .system(size: size, weight: .black, design: .default).width(.condensed)
     }
 
     static func gtaUIFont(size: CGFloat) -> UIFont {
-        if let name = pricedown, let f = UIFont(name: name, size: size) { return f }
+        if let name = gtaName, let f = UIFont(name: name, size: size) { return f }
         return UIFont(name: "Futura-CondensedExtraBold", size: size) ?? .systemFont(ofSize: size, weight: .black)
     }
 }

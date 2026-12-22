@@ -113,7 +113,7 @@ Ogni tema ha mappa, icone dei luoghi, globo, inclinazione 3D, colore del percors
 |:-:|---|---|
 | 1 | Dust Valley | pergamena seppia western, edifici a inchiostro, scritte condensate ritagliate a mano (GassMaps Dust) |
 | 2 | **Vice Noir** *(predefinito)* | noir urbano scuro, strade a doppia linea, icone nere con contorno bianco, scritte in stile GTA (GassMaps Noir) |
-| 3 | Bunker OS | terminale verde fosforescente, icone esagonali |
+| 3 | Bunker OS | schermo verde a fosfori con righe di scansione, edifici con il contorno verde, vie sottili luminose, sagome verdi, scritte monospaziate (NK57 Monospace) |
 | 4 | Pixel Land | mondo a blocchi: erba, acqua e tetti pixelati, icone pixel art, freccia a blocchi, scritte pixel (Pixelify Sans) |
 | 5 | Neon District | nero con strade ciano, edifici 3D cremisi, icone esagonali |
 | 6 | Palm Coast | campagna verde, città grigie, strade nere, icone colorate, scritte in stile GTA (GassMaps Noir) |
@@ -311,9 +311,10 @@ GassMaps/
 ├── Styles/           stili MapLibre generati (uno per tema + uno per il globo)
 ├── Fonts/            font delle scritte: Barlow Condensed (Leonyda, OFL), Luckiest Guy (Storm Isle, Apache 2.0),
 │                     GassMaps Noir (Vice Noir e Palm Coast, CC0), GassMaps Dust (Dust Valley, OFL),
-│                     Pixelify Sans (Pixel Land, OFL); qui va anche il font della splash (non incluso)
+│                     Pixelify Sans (Pixel Land, OFL), NK57 Monospace (Bunker OS, CC0);
+│                     il titolo della splash usa GassMaps Noir
 ├── Glyphs/           glifi delle scritte della mappa inclusi nell'app (Leonyda, Storm Isle, Vice Noir, Palm Coast,
-│                     Dust Valley, Pixel Land)
+│                     Dust Valley, Pixel Land, Bunker OS)
 └── Assets.xcassets/  icone dell'app (Classica, Chiara, Neon) e colori
 tools/
 ├── generate_styles.py   genera gli stili dei temi
@@ -343,9 +344,9 @@ project.yml              progetto XcodeGen (target, Info.plist, permessi, pacche
 
 ## 🔤 Font della splash
 
-La scritta **GassMaps** usa il font *Pricedown*, che per licenza non può stare nel repository.
-Scaricalo gratis da [Typodermic](https://typodermicfonts.com/pricedown/) e copia il file `.ttf`/`.otf` in
-`GassMaps/Fonts/`: l'app lo trova e lo registra da sola. Senza il file viene usato un font sostitutivo simile.
+La scritta **GassMaps** usa il font delle scritte di Vice Noir, *GassMaps Noir* (incluso nell'app, CC0).
+Il vero *Pricedown* per licenza non può stare nel repository: se ne copi il file `.ttf`/`.otf` in
+`GassMaps/Fonts/` viene registrato, ma il titolo continua a usare GassMaps Noir.
 
 ---
 

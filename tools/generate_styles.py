@@ -318,6 +318,19 @@ EXTRA = {
                  # lettere ruotate e spostate da tools/derive_fonts.py), nomi delle vie molto spaziati
                  font="GassMapsDust-Regular", letter_spacing=0.2, halo_width=1.3,
                  label_scale=1.25, road_label_scale=1.05, poi_max_width=12),
+    # foto allegata (Pip-Boy): fondo verde scurissimo con righe di scansione, edifici con il contorno verde,
+    # vie verdi sottili con bagliore, binari a doppia linea, scritte monospaziate (NK57, CC0)
+    # strade principali (primary e motorway) come prima: linea singola piena, colori e spessori originali
+    "bunker": dict(road_mode="solid", minor="#5cb83a", secondary="#5cb83a",
+                   road_factors={"service": 0.5, "minor": 0.34, "secondary": 0.3}, road_glow=0.32,
+                   glow_skip=("primary", "motorway"),
+                   land="#1c3017", building="#1e3419", building_mode="ink", ink="#3f6a2a",
+                   ink_width=[(14, 0.3), (16, 0.7), (18, 1.3)], park="#213a1c", wood="#1f371a", grass="#1f371a",
+                   sand="#1f371a", water="#13261a", waterway="#2f5a24", path="#2f5a24", rail="#3f6a2a",
+                   rail_solid=True, rail_double=0.45, boundary="#3f6a2a", overlay_pattern="gm-scan",
+                   label="#91fb53", halo="#13230f", road_label="#7eaf55", road_halo="#13230f", house="#3f6a2a",
+                   water_label="#5cb83a", font="NK57Monospace-ScBd", letter_spacing=0, halo_width=1.4,
+                   label_scale=1.18, road_label_scale=1.0, poi_max_width=9.5, labels=True),
     # rif. schermata 3 — erba, acqua e tetti a blocchi pixelati, strade grigie
     "pixel": dict(road_mode="solid", minor="#8e8e8e", major="#969696", motor="#a0a0a0",
                   land="#6e9050", bg_pattern="gm-grass", water="#5a5abe", water_pattern="gm-water",
@@ -592,7 +605,7 @@ def map_style(tid, p):
         if mode == "ink":
             layers.append({"id": "building-ink", "type": "line", "source": "openmaptiles", "source-layer": "building",
                            "minzoom": 14, "paint": {"line-color": x["ink"],
-                                                    "line-width": interp([(14, 0.6), (16, 1.6), (18, 2.6)])}})
+                                                    "line-width": interp(x.get("ink_width", [(14, 0.6), (16, 1.6), (18, 2.6)]))}})
 
     # sentieri e ferrovie
     path_dash = None if x.get("path_solid") else [2.2, 1.6]
@@ -602,6 +615,10 @@ def map_style(tid, p):
     layers.append(road_line("road-path", p, ["path", "track"], p["path"], road_widths("path"), minzoom=14, dash=path_dash))
     layers.append(road_line("road-rail", p, ["rail", "transit"], p["rail"], road_widths("rail"), minzoom=12,
                             dash=None if tid == "palm" or x.get("rail_solid") else [3, 2]))
+    if x.get("rail_double"):
+        # binari a doppia linea: interno del colore del fondo
+        layers.append(road_line("road-rail-inner", p, ["rail", "transit"], p["land"],
+                                scaled(road_widths("rail"), x["rail_double"]), minzoom=12))
 
     # strade
     if x.get("road_mode") == "casing":
@@ -617,13 +634,28 @@ def map_style(tid, p):
             inners.append(road_line(f"road-{kind}", p, classes, x["inner"], scaled(w, 0.62), minzoom=mz))
         layers.extend(inners)
     else:
-        colors = {"service": p["minor"], "minor": p["minor"], "secondary": p["major"],
+        colors = {"service": p["minor"], "minor": p["minor"], "secondary": x.get("secondary", p["major"]),
                   "primary": p["major"], "motorway": p["motor"]}
         factors = x.get("road_factors", {})
+        double = x.get("road_double", {})   # tipo -> frazione dell'interno scuro (strade a doppia linea)
+        widths = {kind: scaled(road_widths(kind), factors[kind]) if kind in factors else road_widths(kind)
+                  for kind, _, _ in ROAD_CLASSES}
+        if x.get("road_glow"):
+            # bagliore morbido sotto tutte le strade (schermo a fosfori)
+            for kind, classes, mz in ROAD_CLASSES:
+                if kind in x.get("glow_skip", ()):
+                    continue
+                gl = road_line(f"road-{kind}-glow", p, classes, colors[kind], scaled(widths[kind], 1.0, 5), minzoom=mz,
+                               opacity=x["road_glow"])
+                gl["paint"]["line-blur"] = 4
+                layers.append(gl)
+        inners = []
         for kind, classes, mz in ROAD_CLASSES:
-            layers.append(road_line(f"road-{kind}", p, classes, colors[kind],
-                                    scaled(road_widths(kind), factors[kind]) if kind in factors else road_widths(kind),
-                                    minzoom=mz))
+            layers.append(road_line(f"road-{kind}", p, classes, colors[kind], widths[kind], minzoom=mz))
+            if kind in double:
+                inners.append(road_line(f"road-{kind}-inner", p, classes, p["land"],
+                                        scaled(widths[kind], double[kind]), minzoom=mz))
+        layers.extend(inners)
 
     if mode == "extrude":
         ext = {
@@ -643,6 +675,11 @@ def map_style(tid, p):
             ext["paint"]["fill-extrusion-pattern"] = x["extrude_pattern"]
             del ext["paint"]["fill-extrusion-color"]
         layers.append(ext)
+
+    if x.get("overlay_pattern"):
+        # righe di scansione sopra la mappa, sotto scritte e icone
+        layers.append({"id": "overlay", "type": "background",
+                       "paint": {"background-pattern": x["overlay_pattern"]}})
 
     layers.append({
         "id": "road-oneway", "type": "symbol", "source": "openmaptiles", "source-layer": "transportation",

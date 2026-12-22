@@ -27,6 +27,7 @@ FONTS = [
     ("GassMapsNoir-Regular", os.path.join(ROOT, "GassMaps", "Fonts", "GassMapsNoir.otf"), None),   # Vice Noir, Palm Coast
     ("GassMapsDust-Regular", os.path.join(ROOT, "GassMaps", "Fonts", "GassMapsDust.ttf"), None),   # Dust Valley
     ("PixelifySans-Regular", os.path.join(ROOT, "GassMaps", "Fonts", "PixelifySans-Regular.ttf"), None),   # Pixel Land
+    ("NK57Monospace-ScBd", os.path.join(ROOT, "GassMaps", "Fonts", "NK57Monospace-ScBd.otf"), None),   # Bunker OS
 ]
 
 SIZE = 24

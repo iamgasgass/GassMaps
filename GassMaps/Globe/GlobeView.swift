@@ -372,7 +372,9 @@ final class GlobeCoordinator: NSObject, SCNSceneRendererDelegate {
             let node = makeBillboardNode(image: image)
             node.simdPosition = GlobeCoordinator.position(lat: label.lat, lon: label.lon, radius: 1.004)
             labelsNode.addChildNode(node)
-            let h: CGFloat = label.isCity ? 11 : 12.5
+            // altezza delle maiuscole sullo schermo uguale alla foto di riferimento, con qualsiasi font
+            let cap = GlobeCoordinator.labelFont(theme).capHeight
+            let h = (label.isCity ? GlobeCoordinator.cityCapPt : GlobeCoordinator.countryCapPt) * image.size.height / max(cap, 1)
             let aspect = image.size.width / max(image.size.height, 1)
             billboards.append(Billboard(node: node, heightPt: Float(h), priority: label.isCity ? 2000 + i : 1000 + i,
                                         sizePt: CGSize(width: h * aspect, height: h)))
@@ -399,12 +401,21 @@ final class GlobeCoordinator: NSObject, SCNSceneRendererDelegate {
         return node
     }
 
-    static func labelImage(text: String, isCity: Bool, theme: MapTheme) -> UIImage? {
+    /// Altezza delle maiuscole delle etichette sullo schermo (punti), misurata sulla foto di riferimento.
+    static let countryCapPt: CGFloat = 9.6
+    static let cityCapPt: CGFloat = 8.3
+    /// Diametro del pallino delle città rispetto all'altezza delle maiuscole (7.5 pt su 8.3 pt nella foto).
+    static let dotToCap: CGFloat = 7.5 / 8.3
+
+    /// Font delle etichette: lo stesso della mappa del tema (font inclusi nell'app registrati prima).
+    static func labelFont(_ theme: MapTheme) -> UIFont {
         let fontSize: CGFloat = 36
-        let gtaTheme = theme.id == "noir" || theme.id == "palm"
-        _ = FontRegistry.pricedown   // registra i font inclusi nell'app (es. Barlow Condensed di Leonyda)
-        let font = gtaTheme ? FontRegistry.gtaUIFont(size: fontSize)
-            : (UIFont(name: theme.globeFont, size: fontSize) ?? UIFont.systemFont(ofSize: fontSize, weight: .heavy))
+        _ = FontRegistry.pricedown   // registra i font inclusi nell'app (GassMaps Noir, Barlow Condensed, ...)
+        return UIFont(name: theme.globeFont, size: fontSize) ?? UIFont.systemFont(ofSize: fontSize, weight: .heavy)
+    }
+
+    static func labelImage(text: String, isCity: Bool, theme: MapTheme) -> UIImage? {
+        let font = labelFont(theme)
         let strokeAttrs: [NSAttributedString.Key: Any] = [
             .font: font, .foregroundColor: theme.globeLabelHalo,
             .strokeColor: theme.globeLabelHalo, .strokeWidth: 22
@@ -412,17 +423,18 @@ final class GlobeCoordinator: NSObject, SCNSceneRendererDelegate {
         let fillAttrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: theme.globeLabel]
         let textSize = (text as NSString).size(withAttributes: fillAttrs)
         let pad: CGFloat = 8
-        let dot: CGFloat = isCity ? 22 : 0
+        let dotD = ceil(font.capHeight * dotToCap)
+        let dot: CGFloat = isCity ? dotD + 8 : 0
         let size = CGSize(width: ceil(textSize.width + pad * 2 + dot), height: ceil(textSize.height + pad * 2))
         let fmt = UIGraphicsImageRendererFormat()
         fmt.scale = 1
         return UIGraphicsImageRenderer(size: size, format: fmt).image { ctx in
             if isCity {
-                let r = CGRect(x: pad, y: size.height / 2 - 7, width: 14, height: 14)
+                let r = CGRect(x: pad, y: size.height / 2 - dotD / 2, width: dotD, height: dotD)
                 ctx.cgContext.setFillColor(theme.globeLabelHalo.withAlphaComponent(0.7).cgColor)
-                ctx.cgContext.fillEllipse(in: r)
+                ctx.cgContext.fillEllipse(in: r.insetBy(dx: -3, dy: -3))
                 ctx.cgContext.setFillColor(theme.globeLabel.cgColor)
-                ctx.cgContext.fillEllipse(in: r.insetBy(dx: 3, dy: 3))
+                ctx.cgContext.fillEllipse(in: r)
             }
             let origin = CGPoint(x: pad + dot, y: pad)
             (text as NSString).draw(at: origin, withAttributes: strokeAttrs)

@@ -305,8 +305,8 @@ EXTRA = {
                  park="#1c1f1c", wood="#1b1d1b", grass="#1b1e1b", labels=True,
                  # foto allegata: scritte nello stile del font di GTA. Pricedown non si può includere in un'app con la
                  # licenza gratuita: "GassMaps Noir" è Velvenda Megablack (stesso autore, CC0) allargato a 1.55 come nella
-                 # foto (tools/widen_font.py). Contorno nero spesso, luoghi con maiuscole e minuscole, vie maiuscole spaziate
-                 font="GassMapsNoir-Regular", poi_transform="none", letter_spacing=0.16,
+                 # foto (tools/widen_font.py). Contorno nero spesso, tutto maiuscolo (più leggibile), vie spaziate
+                 font="GassMapsNoir-Regular", letter_spacing=0.16,
                  halo_width=2.2, label_scale=0.92, road_label_scale=0.85, poi_max_width=14),
     # rif. schermata 2 — pergamena, inchiostro, edifici contornati, sentieri tratteggiati
     "dust": dict(road_mode="solid", minor="#33312b", major="#2c2a25", motor="#24221e",
@@ -349,8 +349,8 @@ EXTRA = {
                  water="#6e8db4", park="#8cc965", wood="#3f7d32", grass="#7bbd57", sand="#b39a73",
                  path="#c9b892", rail="#5a5a5a", label="#ffffff", halo="#000000",
                  road_label="#ffffff", road_halo="#000000", labels=True,
-                 # come Vice Noir: scritte in stile GTA (GassMaps Noir), luoghi con maiuscole e minuscole, vie spaziate
-                 font="GassMapsNoir-Regular", poi_transform="none", letter_spacing=0.16,
+                 # come Vice Noir: scritte in stile GTA (GassMaps Noir), tutto maiuscolo, vie spaziate
+                 font="GassMapsNoir-Regular", letter_spacing=0.16,
                  halo_width=2.2, label_scale=0.92, road_label_scale=0.85, poi_max_width=14),
     # rif. schermata 4 — nero, strade ciano a doppia linea, edifici 3D cremisi, etichette arancioni
     "neon": dict(road_mode="casing", casing="#4b9fb0", inner="#070707", minor_solid=None,

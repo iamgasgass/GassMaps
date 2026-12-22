@@ -22,8 +22,8 @@ struct SplashScreen: View {
                     .position(x: geo.size.width / 2, y: geo.size.height * 0.58)
 
                 VStack(spacing: 12) {
-                    // GassMaps Noir è largo (≈5.8 em per "GassMaps" + contorno): il titolo resta nel pannello
-                    LogoView(size: min(58, (geo.size.width - 90) / 6.0))
+                    // GassMaps Noir è largo (≈6 em per "GASSMAPS" con il contorno): 58 pt dove ci sta nel pannello
+                    LogoView(size: min(58, (geo.size.width - 68) / 6.0))
                     Text("Il mondo reale, in stile videogioco")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Color.white.opacity(0.85))
@@ -278,12 +278,12 @@ private struct SplashUserArrow: View {
 }
 
 
-/// Scritta "GassMaps" nel font di Vice Noir (GassMaps Noir): riempimento bianco, contorno nero spesso.
+/// Scritta "GASSMAPS" nel font di Vice Noir (GassMaps Noir, tutto maiuscolo): riempimento bianco, contorno nero spesso.
 struct LogoView: View {
     var size: CGFloat = 66
 
     var body: some View {
-        let text = Text("GassMaps").font(FontRegistry.gta(size: size))
+        let text = Text("GASSMAPS").font(FontRegistry.gta(size: size))
         ZStack {
             // contorno nero (16 copie spostate) + ombra
             ForEach(0..<16, id: \.self) { i in

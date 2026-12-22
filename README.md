@@ -344,9 +344,9 @@ project.yml              progetto XcodeGen (target, Info.plist, permessi, pacche
 
 ## 🔤 Font della splash
 
-La scritta **GassMaps** usa il font delle scritte di Vice Noir, *GassMaps Noir* (incluso nell'app, CC0).
-Il vero *Pricedown* per licenza non può stare nel repository: se ne copi il file `.ttf`/`.otf` in
-`GassMaps/Fonts/` viene registrato, ma il titolo continua a usare GassMaps Noir.
+La scritta **GASSMAPS** usa il font delle scritte di Vice Noir, *GassMaps Noir* (incluso nell'app, CC0),
+tutto in maiuscolo. Il vero *Pricedown* per licenza non può stare nel repository: se ne copi il file
+`.ttf`/`.otf` in `GassMaps/Fonts/` viene registrato, ma il titolo continua a usare GassMaps Noir.
 
 ---
 

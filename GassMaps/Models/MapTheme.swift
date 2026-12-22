@@ -114,7 +114,7 @@ enum Themes {
                 GlobeMarker(lat: 33, lon: -117, symbol: "car.side.fill"),
                 GlobeMarker(lat: 40, lon: -128, symbol: "star.circle.fill")
             ],
-            globeFont: "GassMapsNoir-Regular", globeUppercase: false, globeLabel: .white, globeLabelHalo: .black, haze: UIColor(hex: 0x7D8389), glow: UIColor(hex: 0x5994FF), glowCore: UIColor(hex: 0xEBF0FF), mapPitch: 40, vignette: 0.25),
+            globeFont: "GassMapsNoir-Regular", globeUppercase: true, globeLabel: .white, globeLabelHalo: .black, haze: UIColor(hex: 0x7D8389), glow: UIColor(hex: 0x5994FF), glowCore: UIColor(hex: 0xEBF0FF), mapPitch: 40, vignette: 0.25),
         MapTheme(
             id: "bunker", name: "Bunker OS",
             backgroundTop: Color(hex: 0x040E04), backgroundBottom: Color(hex: 0x040E04),
@@ -163,7 +163,7 @@ enum Themes {
                 GlobeMarker(lat: 40, lon: 50, symbol: "car.side.fill", color: UIColor(hex: 0x2E6BF2)),
                 GlobeMarker(lat: 27, lon: 75, symbol: "die.face.5.fill", color: .white)
             ],
-            globeFont: "GassMapsNoir-Regular", globeUppercase: false, globeLabel: .white, globeLabelHalo: .black, haze: UIColor(hex: 0xA5ABB8), glow: UIColor(hex: 0x5994FF), glowCore: UIColor(hex: 0xEBF0FF), mapPitch: 15, vignette: 0.2),
+            globeFont: "GassMapsNoir-Regular", globeUppercase: true, globeLabel: .white, globeLabelHalo: .black, haze: UIColor(hex: 0xA5ABB8), glow: UIColor(hex: 0x5994FF), glowCore: UIColor(hex: 0xEBF0FF), mapPitch: 15, vignette: 0.2),
         MapTheme(
             id: "heat", name: "Street Heat",
             backgroundTop: Color(hex: 0x0B0E20), backgroundBottom: Color(hex: 0x0B0E20),

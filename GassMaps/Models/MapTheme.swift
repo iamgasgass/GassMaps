@@ -114,7 +114,7 @@ enum Themes {
                 GlobeMarker(lat: 33, lon: -117, symbol: "car.side.fill"),
                 GlobeMarker(lat: 40, lon: -128, symbol: "star.circle.fill")
             ],
-            globeFont: "Futura-CondensedExtraBold", globeUppercase: false, globeLabel: .white, globeLabelHalo: .black, haze: UIColor(hex: 0x7D8389), glow: UIColor(hex: 0x5994FF), glowCore: UIColor(hex: 0xEBF0FF), mapPitch: 40, vignette: 0.25),
+            globeFont: "GassMapsNoir-Regular", globeUppercase: false, globeLabel: .white, globeLabelHalo: .black, haze: UIColor(hex: 0x7D8389), glow: UIColor(hex: 0x5994FF), glowCore: UIColor(hex: 0xEBF0FF), mapPitch: 40, vignette: 0.25),
         MapTheme(
             id: "bunker", name: "Bunker OS",
             backgroundTop: Color(hex: 0x040E04), backgroundBottom: Color(hex: 0x040E04),
@@ -202,7 +202,7 @@ enum Themes {
             accent: UIColor(hex: 0x2F7BFF), iconColor: .white, iconHalo: UIColor(hex: 0x111111),
             polar: UIColor(hex: 0xEAF4FF), buttonTint: .white,
             markers: [],
-            globeFont: "Futura-CondensedExtraBold", globeUppercase: true, globeLabel: .white, globeLabelHalo: .black,
+            globeFont: "LuckiestGuy-Regular", globeUppercase: true, globeLabel: .white, globeLabelHalo: .black,
             haze: UIColor(hex: 0x6FA86A), glow: UIColor(hex: 0x5994FF), glowCore: UIColor(hex: 0xEBF0FF), mapPitch: 0, vignette: 0.15),
         // guida notturna: indaco scuro, edifici 3D blu, percorso ciano, nomi delle vie nei fumetti, luoghi colorati
         MapTheme(

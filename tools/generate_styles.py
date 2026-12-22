@@ -302,7 +302,12 @@ EXTRA = {
     # rif. schermata 5 — scuro con strade a doppia linea, edifici piatti più chiari, icone nere
     "noir": dict(road_mode="casing", casing="#b8b8b8", inner="#6a6a6a", minor_solid="#a8a8a8",
                  land="#161616", building="#353535", building_mode="flat", water="#34495a",
-                 park="#1c1f1c", wood="#1b1d1b", grass="#1b1e1b", labels=True),
+                 park="#1c1f1c", wood="#1b1d1b", grass="#1b1e1b", labels=True,
+                 # foto allegata: scritte nello stile del font di GTA. Pricedown non si può includere in un'app con la
+                 # licenza gratuita: "GassMaps Noir" è Velvenda Megablack (stesso autore, CC0) allargato a 1.55 come nella
+                 # foto (tools/widen_font.py). Contorno nero spesso, luoghi con maiuscole e minuscole, vie maiuscole spaziate
+                 font="GassMapsNoir-Regular", poi_transform="none", letter_spacing=0.16,
+                 halo_width=2.2, label_scale=0.92, road_label_scale=0.85, poi_max_width=14),
     # rif. schermata 2 — pergamena, inchiostro, edifici contornati, sentieri tratteggiati
     "dust": dict(road_mode="solid", minor="#33312b", major="#2c2a25", motor="#24221e",
                  land="#d4c09a", bg_pattern="gm-paper", building="#c3ad89", building_mode="ink",
@@ -383,8 +388,12 @@ EXTRA = {
                   water_inner="#64aef0", waterway_casing="#eaf6ff",
                   building="#a3a6a9", building_mode="extrude",
                   path="#e8cb8c", path_solid=True, path_casing="#a07e45", rail="#5a4a3a",
-                  label="#ffffff", halo="#000000", road_label="#ffffff", road_halo="#111111",
-                  halo_width=2.2, labels=True),
+                  label="#ffffff", halo="#101e48", road_label="#ffffff", road_halo="#101e48",
+                  halo_width=2.8, labels=True,
+                  # foto allegata: font cartoon "unicase" (Luckiest Guy, incluso nell'app), contorno blu notte,
+                  # nomi dei luoghi con maiuscole e minuscole, nomi delle vie maiuscoli e spaziati
+                  font="LuckiestGuy-Regular", poi_transform="none", letter_spacing=0.18,
+                  label_scale=1.22, road_label_scale=1.15, poi_max_width=10),
     # Leonyda (video allegato): strade piene senza bordo, edifici piatti visti dall'alto e in rilievo
     # quando la mappa è inclinata (3D), font condensato incluso nell'app, nomi dei luoghi grigio-lavanda
     "leonyda_night": dict(road_mode="solid", building_mode="extrude", building_flat=True, extrude_opacity=1.0,
@@ -434,12 +443,13 @@ def map_style(tid, p):
     bold = reg = ital = [x["font"]] if x.get("font") else None
     bold, reg, ital = bold or BOLD, reg or REG, ital or ITAL
     spacing = x.get("letter_spacing", 0.04)
-    ls = x.get("label_scale", 1.0)   # scritte più grandi (Leonyda)
+    ls = x.get("label_scale", 1.0)   # scritte più grandi (Leonyda, font dei temi)
 
-    def tsize(v):
-        if ls == 1.0:
+    def tsize(v, k=None):
+        k = ls if k is None else k
+        if k == 1.0:
             return v
-        return [(z, round(t * ls, 2)) for z, t in v] if isinstance(v, list) else round(v * ls, 2)
+        return [(z, round(t * k, 2)) for z, t in v] if isinstance(v, list) else round(v * k, 2)
 
     bg = {"id": "background", "type": "background", "paint": {"background-color": p["land"]}}
     if x.get("bg_pattern"):
@@ -671,7 +681,7 @@ def map_style(tid, p):
           layers.append({"id": "road-label", "type": "symbol", "source": "openmaptiles", "source-layer": "transportation_name",
                        "minzoom": 14,
                        "layout": {"symbol-placement": "line", "text-field": NAME, "text-font": bold,
-                                  "text-size": interp(tsize([(14, 10), (16, 12.5), (18, 16)])),
+                                  "text-size": interp(tsize([(14, 10), (16, 12.5), (18, 16)], x.get("road_label_scale"))),
                                   "text-transform": p["transform"], "text-letter-spacing": spacing,
                                   "text-rotation-alignment": "map", "text-pitch-alignment": "viewport"},
                        "paint": {"text-color": p["road_label"], "text-halo-color": p["road_halo"],
@@ -683,8 +693,8 @@ def map_style(tid, p):
         "layout": {
             "icon-image": POI_ICON_EXPR, "icon-size": 0.55,  # stessa dimensione per tutti i temi "icon-allow-overlap": False,
             "text-field": NAME if labels else "", "text-font": bold, "text-size": tsize(10.5),
-            "text-transform": p["transform"], "text-anchor": "top", "text-offset": [0, 1.2],
-            "text-max-width": 8, "text-optional": True,
+            "text-transform": x.get("poi_transform", p["transform"]), "text-anchor": "top", "text-offset": [0, 1.2],
+            "text-max-width": x.get("poi_max_width", 8), "text-optional": True,
         },
         "paint": {"text-color": _poi_text_color(p["label"]) if x.get("poi_text_colors") else x.get("poi_label", p["label"]),
                   "text-halo-color": p["halo"], "text-halo-width": x.get("halo_width", 1.3)},

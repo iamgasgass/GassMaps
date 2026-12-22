@@ -20,8 +20,11 @@ from scipy import ndimage
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "GassMaps", "Glyphs")
 FONTS = [
-    # (nome dello stack negli stili, file TTF)
-    ("BarlowCondensed-SemiBold", os.path.join(ROOT, "GassMaps", "Fonts", "BarlowCondensed-SemiBold.ttf")),
+    # (nome dello stack negli stili, file del font, larghezza dello spazio in em: None = quella del font)
+    ("BarlowCondensed-SemiBold", os.path.join(ROOT, "GassMaps", "Fonts", "BarlowCondensed-SemiBold.ttf"), None),
+    # Storm Isle: lo spazio di Luckiest Guy (0.21 em) è la metà di quello tra le parole nella foto di riferimento
+    ("LuckiestGuy-Regular", os.path.join(ROOT, "GassMaps", "Fonts", "LuckiestGuy-Regular.ttf"), 0.42),
+    ("GassMapsNoir-Regular", os.path.join(ROOT, "GassMaps", "Fonts", "GassMapsNoir.otf"), None),   # Vice Noir
 ]
 
 SIZE = 24
@@ -73,7 +76,8 @@ def encode(name, rng, glyphs):
 
 # --- glifi ---
 class Font:
-    def __init__(self, path):
+    def __init__(self, path, space=None):
+        self.space = None if space is None else int(round(space * SIZE))
         self.lo = freetype.Face(path)
         self.lo.set_pixel_sizes(0, SIZE)
         self.hi = freetype.Face(path)
@@ -86,6 +90,8 @@ class Font:
         self.lo.load_char(cp, flags)
         s = self.lo.glyph
         advance = int(round(s.advance.x / 64.0))
+        if cp in (0x20, 0xA0) and self.space is not None:
+            advance = self.space
         w, h = s.bitmap.width, s.bitmap.rows
         left, ytop = s.bitmap_left, s.bitmap_top
         if w == 0 or h == 0:
@@ -120,8 +126,11 @@ class Font:
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name, path in FONTS:
-        font = Font(path)
+    only = sys.argv[1:]   # facoltativo: genera solo questi stack
+    for name, path, space in FONTS:
+        if only and name not in only:
+            continue
+        font = Font(path, space)
         total = 0
         for start in range(0, 65536, 256):
             rng = f"{start}-{start + 255}"

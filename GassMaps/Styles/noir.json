@@ -7,7 +7,7 @@
    "url": "https://tiles.openfreemap.org/planet"
   }
  },
- "glyphs": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+ "glyphs": "asset://glyphs_{fontstack}_{range}.pbf",
  "layers": [
   {
    "id": "background",
@@ -934,9 +934,9 @@
      "housenumber"
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "GassMapsNoir-Regular"
     ],
-    "text-size": 10
+    "text-size": 9.2
    },
    "paint": {
     "text-color": "#a0a0a0",
@@ -966,7 +966,7 @@
      ]
     ],
     "text-font": [
-     "Noto Sans Italic"
+     "GassMapsNoir-Regular"
     ],
     "text-size": 13,
     "text-letter-spacing": 0.2,
@@ -1012,9 +1012,9 @@
      "ref"
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "GassMapsNoir-Regular"
     ],
-    "text-size": 9,
+    "text-size": 8.28,
     "icon-image": "gm-shield",
     "icon-text-fit": "both",
     "icon-text-fit-padding": [
@@ -1054,7 +1054,7 @@
      ]
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "GassMapsNoir-Regular"
     ],
     "text-size": [
      "interpolate",
@@ -1066,21 +1066,21 @@
       "zoom"
      ],
      14,
-     10,
+     8.5,
      16,
-     12.5,
+     10.62,
      18,
-     16
+     13.6
     ],
     "text-transform": "uppercase",
-    "text-letter-spacing": 0.04,
+    "text-letter-spacing": 0.16,
     "text-rotation-alignment": "map",
     "text-pitch-alignment": "viewport"
    },
    "paint": {
     "text-color": "#fcfcfc",
     "text-halo-color": "#000000",
-    "text-halo-width": 1.6,
+    "text-halo-width": 2.2,
     "text-halo-blur": 0
    }
   },
@@ -1586,22 +1586,22 @@
      ]
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "GassMapsNoir-Regular"
     ],
-    "text-size": 10.5,
-    "text-transform": "uppercase",
+    "text-size": 9.66,
+    "text-transform": "none",
     "text-anchor": "top",
     "text-offset": [
      0,
      1.2
     ],
-    "text-max-width": 8,
+    "text-max-width": 14,
     "text-optional": true
    },
    "paint": {
     "text-color": "#fcfcfc",
     "text-halo-color": "#000000",
-    "text-halo-width": 1.3
+    "text-halo-width": 2.2
    }
   },
   {
@@ -1642,7 +1642,7 @@
      ]
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "GassMapsNoir-Regular"
     ],
     "text-transform": "uppercase",
     "text-size": [
@@ -1655,9 +1655,9 @@
       "zoom"
      ],
      10,
-     10,
+     9.2,
      15,
-     13
+     11.96
     ],
     "text-max-width": 8
    },
@@ -1701,7 +1701,7 @@
      ]
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "GassMapsNoir-Regular"
     ],
     "text-transform": "uppercase",
     "text-size": [
@@ -1714,9 +1714,9 @@
       "zoom"
      ],
      8,
-     11,
+     10.12,
      14,
-     16
+     14.72
     ],
     "text-max-width": 8
    },
@@ -1760,7 +1760,7 @@
      ]
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "GassMapsNoir-Regular"
     ],
     "text-transform": "uppercase",
     "text-size": [
@@ -1773,9 +1773,9 @@
       "zoom"
      ],
      4,
-     11,
+     10.12,
      10,
-     18
+     16.56
     ],
     "text-max-width": 8
    },
@@ -1820,7 +1820,7 @@
      ]
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "GassMapsNoir-Regular"
     ],
     "text-transform": "uppercase",
     "text-size": [

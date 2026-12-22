@@ -7,7 +7,7 @@
    "url": "https://tiles.openfreemap.org/planet"
   }
  },
- "glyphs": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+ "glyphs": "asset://glyphs_{fontstack}_{range}.pbf",
  "layers": [
   {
    "id": "background",
@@ -930,13 +930,13 @@
      "housenumber"
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "LuckiestGuy-Regular"
     ],
-    "text-size": 10
+    "text-size": 12.2
    },
    "paint": {
     "text-color": "#ffffff",
-    "text-halo-color": "#000000",
+    "text-halo-color": "#101e48",
     "text-halo-width": 0.6
    }
   },
@@ -962,7 +962,7 @@
      ]
     ],
     "text-font": [
-     "Noto Sans Italic"
+     "LuckiestGuy-Regular"
     ],
     "text-size": 13,
     "text-letter-spacing": 0.2,
@@ -971,7 +971,7 @@
    },
    "paint": {
     "text-color": "#e8f4ff",
-    "text-halo-color": "#000000",
+    "text-halo-color": "#101e48",
     "text-halo-width": 0.6
    }
   },
@@ -1008,9 +1008,9 @@
      "ref"
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "LuckiestGuy-Regular"
     ],
-    "text-size": 9,
+    "text-size": 10.98,
     "icon-image": "gm-shield",
     "icon-text-fit": "both",
     "icon-text-fit-padding": [
@@ -1050,7 +1050,7 @@
      ]
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "LuckiestGuy-Regular"
     ],
     "text-size": [
      "interpolate",
@@ -1062,21 +1062,21 @@
       "zoom"
      ],
      14,
-     10,
+     11.5,
      16,
-     12.5,
+     14.37,
      18,
-     16
+     18.4
     ],
     "text-transform": "uppercase",
-    "text-letter-spacing": 0.04,
+    "text-letter-spacing": 0.18,
     "text-rotation-alignment": "map",
     "text-pitch-alignment": "viewport"
    },
    "paint": {
     "text-color": "#ffffff",
-    "text-halo-color": "#111111",
-    "text-halo-width": 2.2,
+    "text-halo-color": "#101e48",
+    "text-halo-width": 2.8,
     "text-halo-blur": 0
    }
   },
@@ -1582,22 +1582,22 @@
      ]
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "LuckiestGuy-Regular"
     ],
-    "text-size": 10.5,
-    "text-transform": "uppercase",
+    "text-size": 12.81,
+    "text-transform": "none",
     "text-anchor": "top",
     "text-offset": [
      0,
      1.2
     ],
-    "text-max-width": 8,
+    "text-max-width": 10,
     "text-optional": true
    },
    "paint": {
     "text-color": "#ffffff",
-    "text-halo-color": "#000000",
-    "text-halo-width": 2.2
+    "text-halo-color": "#101e48",
+    "text-halo-width": 2.8
    }
   },
   {
@@ -1638,7 +1638,7 @@
      ]
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "LuckiestGuy-Regular"
     ],
     "text-transform": "uppercase",
     "text-size": [
@@ -1651,15 +1651,15 @@
       "zoom"
      ],
      10,
-     10,
+     12.2,
      15,
-     13
+     15.86
     ],
     "text-max-width": 8
    },
    "paint": {
     "text-color": "#ffffff",
-    "text-halo-color": "#000000",
+    "text-halo-color": "#101e48",
     "text-halo-width": 1.5
    }
   },
@@ -1697,7 +1697,7 @@
      ]
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "LuckiestGuy-Regular"
     ],
     "text-transform": "uppercase",
     "text-size": [
@@ -1710,15 +1710,15 @@
       "zoom"
      ],
      8,
-     11,
+     13.42,
      14,
-     16
+     19.52
     ],
     "text-max-width": 8
    },
    "paint": {
     "text-color": "#ffffff",
-    "text-halo-color": "#000000",
+    "text-halo-color": "#101e48",
     "text-halo-width": 1.5
    }
   },
@@ -1756,7 +1756,7 @@
      ]
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "LuckiestGuy-Regular"
     ],
     "text-transform": "uppercase",
     "text-size": [
@@ -1769,15 +1769,15 @@
       "zoom"
      ],
      4,
-     11,
+     13.42,
      10,
-     18
+     21.96
     ],
     "text-max-width": 8
    },
    "paint": {
     "text-color": "#ffffff",
-    "text-halo-color": "#000000",
+    "text-halo-color": "#101e48",
     "text-halo-width": 1.5
    }
   },
@@ -1816,7 +1816,7 @@
      ]
     ],
     "text-font": [
-     "Noto Sans Bold"
+     "LuckiestGuy-Regular"
     ],
     "text-transform": "uppercase",
     "text-size": [
@@ -1837,7 +1837,7 @@
    },
    "paint": {
     "text-color": "#ffffff",
-    "text-halo-color": "#000000",
+    "text-halo-color": "#101e48",
     "text-halo-width": 1.6
    }
   }

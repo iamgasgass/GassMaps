@@ -13,7 +13,7 @@
    "id": "background",
    "type": "background",
    "paint": {
-    "background-color": "#1c3017"
+    "background-color": "#061206"
    }
   },
   {
@@ -450,7 +450,7 @@
     "line-join": "round"
    },
    "paint": {
-    "line-color": "#1c3017",
+    "line-color": "#061206",
     "line-width": [
      "interpolate",
      [

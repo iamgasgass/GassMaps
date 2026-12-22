@@ -324,7 +324,8 @@ EXTRA = {
     "bunker": dict(road_mode="solid", minor="#5cb83a", secondary="#5cb83a",
                    road_factors={"service": 0.5, "minor": 0.34, "secondary": 0.3}, road_glow=0.32,
                    glow_skip=("primary", "motorway"),
-                   land="#1c3017", building="#1e3419", building_mode="ink", ink="#3f6a2a",
+                   # fondo: quello della vecchia Bunker OS (verde quasi nero), il resto come la foto
+                   land="#061206", building="#1e3419", building_mode="ink", ink="#3f6a2a",
                    ink_width=[(14, 0.3), (16, 0.7), (18, 1.3)], park="#213a1c", wood="#1f371a", grass="#1f371a",
                    sand="#1f371a", water="#13261a", waterway="#2f5a24", path="#2f5a24", rail="#3f6a2a",
                    rail_solid=True, rail_double=0.45, boundary="#3f6a2a", overlay_pattern="gm-scan",

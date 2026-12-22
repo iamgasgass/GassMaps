@@ -165,7 +165,7 @@ private struct SplashPalette {
         switch id {
         case "palm": land = Color(hex: 0x5E9E48); road = Color(hex: 0x151515); building = Color(hex: 0xF4F4F2)
         case "dust": land = Color(hex: 0xD4C09A); road = Color(hex: 0x2C2A25); building = Color(hex: 0xC3AD89)
-        case "bunker": land = Color(hex: 0x1C3017); road = Color(hex: 0x5CB83A); building = Color(hex: 0x1E3419)
+        case "bunker": land = Color(hex: 0x061206); road = Color(hex: 0x5CB83A); building = Color(hex: 0x1E3419)
         case "pixel": land = Color(hex: 0x6E9050); road = Color(hex: 0x8E8E8E); building = Color(hex: 0xA8784A)
         case "neon": land = Color(hex: 0x070707); road = Color(hex: 0x4B9FB0); building = Color(hex: 0xB3204A)
         case "heat": land = Color(hex: 0x9B55DD); road = Color(hex: 0xAAB7C0); building = Color(hex: 0xB8A8FF, opacity: 0.35)
